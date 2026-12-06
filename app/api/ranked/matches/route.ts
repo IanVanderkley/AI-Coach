@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/sever";
+import { isAdministrator } from "@/lib/account/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { guardRankedRateLimit } from "@/lib/ranked/api-rate-limit";
 import { validateRankedStartRequest } from "@/lib/ranked/http-security";
@@ -30,6 +31,14 @@ export async function POST(request: Request) {
       return Response.json(
         { error: "You must sign in to play Ranked." },
         { status: 401, headers },
+      );
+    }
+
+    const administrator = isAdministrator(user);
+    if (administrator) {
+      return Response.json(
+        { error: "Administrator accounts cannot play Ranked." },
+        { status: 403, headers },
       );
     }
 

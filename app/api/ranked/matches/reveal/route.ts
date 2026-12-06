@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/sever";
+import { hasAdministratorRole, isAdministrator } from "@/lib/account/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readVerifiedRankedSessionId } from "@/lib/ranked/session-claims";
 import { combinedMoveResponse } from "@/lib/ranked/combined-move-response";
@@ -65,12 +66,14 @@ export async function POST(request: Request) {
     let verifiedUserId: string | undefined;
     let verifiedSessionId: string | undefined;
     let authError: unknown = null;
+    let administrator = false;
 
     if (useClaimsProbe) {
       // getClaims verifies the JWT signature. Asymmetric keys may validate
       // locally after JWKS caching; symmetric keys fall back to online auth.
       const { data, error } = await supabase.auth.getClaims();
       authError = error;
+      administrator = hasAdministratorRole(data?.claims?.app_metadata);
       verifiedSessionId = readVerifiedRankedSessionId(data?.claims);
       if (!verifiedSessionId) authError = new Error("Invalid Ranked session claims");
       verifiedUserId =
@@ -81,6 +84,7 @@ export async function POST(request: Request) {
       const { data, error } = await supabase.auth.getUser();
       authError = error;
       verifiedUserId = data.user?.id;
+      administrator = isAdministrator(data.user);
     }
 
     timing.finishAuth();
@@ -88,6 +92,13 @@ export async function POST(request: Request) {
       return Response.json(
         { error: "You must sign in to play Ranked." },
         { status: 401, headers },
+      );
+    }
+
+    if (administrator) {
+      return Response.json(
+        { error: "Administrator accounts cannot play Ranked." },
+        { status: 403, headers },
       );
     }
 

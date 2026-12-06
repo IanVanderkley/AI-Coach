@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/sever";
+import { hasAdministratorRole, isAdministrator } from "@/lib/account/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readVerifiedRankedSessionId } from "@/lib/ranked/session-claims";
 import { guardRankedRateLimit } from "@/lib/ranked/api-rate-limit";
@@ -26,9 +27,11 @@ export async function GET(request: Request) {
     let verifiedUserId: string | undefined;
     let verifiedSessionId: string | undefined;
     let authError: unknown = null;
+    let administrator = false;
     if (useClaimsProbe) {
       const { data, error } = await supabase.auth.getClaims();
       authError = error;
+      administrator = hasAdministratorRole(data?.claims?.app_metadata);
       verifiedSessionId = readVerifiedRankedSessionId(data?.claims);
       if (!verifiedSessionId) authError = new Error("Invalid Ranked session claims");
       verifiedUserId =
@@ -39,12 +42,20 @@ export async function GET(request: Request) {
       const { data, error } = await supabase.auth.getUser();
       authError = error;
       verifiedUserId = data.user?.id;
+      administrator = isAdministrator(data.user);
     }
 
     if (authError || !verifiedUserId) {
       return Response.json(
         { error: "You must sign in to play Ranked." },
         { status: 401, headers },
+      );
+    }
+
+    if (administrator) {
+      return Response.json(
+        { error: "Administrator accounts cannot play Ranked." },
+        { status: 403, headers },
       );
     }
 

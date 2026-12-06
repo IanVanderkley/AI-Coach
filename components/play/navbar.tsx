@@ -5,12 +5,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 
-import { Gamepad2, MessageSquare, Settings2, Trophy, UserRound } from "lucide-react";
+import {
+  Gamepad2,
+  MessageSquare,
+  Settings2,
+  ShieldCheck,
+  Trophy,
+  UserRound,
+} from "lucide-react";
 
 import { MineLogo } from "./mine-logo";
 import { NavPlayerLevel } from "./nav-player-level"; // AI_COACH_NAV_LEVEL_BADGE_V1
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validUsername } from "@/lib/account/validation";
+import { isAdministrator } from "@/lib/account/roles";
 
 const navigationItems = [
   { label: "Play", icon: Gamepad2, route: "/" },
@@ -89,6 +97,7 @@ export function Navbar() {
     }
   }
 
+  const administrator = isAdministrator(user);
   const userId = user?.id;
   const [identity, setIdentity] = useState<{ userId: string; username: string } | null>(
     null,
@@ -142,7 +151,10 @@ export function Navbar() {
         </Link>
 
         <nav className="main-nav" aria-label="Main navigation">
-          {navigationItems.map(({ label, icon: Icon, route }) => {
+          {(administrator
+            ? [...navigationItems, { label: "Admin", icon: ShieldCheck, route: "/admin" }]
+            : navigationItems
+          ).map(({ label, icon: Icon, route }) => {
             const active = route
               ? pathname === route ||
                 (route === "/profile" && pathname.startsWith("/profile/"))
@@ -183,7 +195,11 @@ export function Navbar() {
               <Link href="/profile" className="sign-in">
                 {username}
               </Link>
-              <NavPlayerLevel userId={user.id} pathname={pathname} />
+              {administrator ? (
+                <span>Administrator</span>
+              ) : (
+                <NavPlayerLevel userId={user.id} pathname={pathname} />
+              )}
 
               <button type="button" className="sign-out-button" onClick={handleSignOut}>
                 Sign Out

@@ -1,0 +1,20 @@
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  margin-block: 1rem;
+  border: 1px solid #2b2b2b;
+  border-radius: 0.75rem;
+  background: #171717;
+}
+.panel > svg,
+.panel a {
+  color: #e83b45;
+}
+.panel p {
+  color: #b1b1b1;
+}
+.panel a {
+  width: fit-content;
+  text-decoration: underline;
+}
