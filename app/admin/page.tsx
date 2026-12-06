@@ -34,10 +34,8 @@ export default async function AdminPage() {
         </section>
         <section className={styles.panel} aria-labelledby="event-heading">
           <h2 id="event-heading">EmergEx 2026</h2>
-          <p>
-            Event gameplay, participant registration and leaderboard management are not
-            yet available.
-          </p>
+          <p>Manage participant registration and open or close the competition.</p>
+          <Link href="/admin/event">Manage EmergEx event</Link>
           <Link href="/">Return to Practice</Link>
         </section>
       </main>
