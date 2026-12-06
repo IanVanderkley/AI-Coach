@@ -1,0 +1,153 @@
+.shell {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding-block: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  color: #f5f5f5;
+}
+.heading {
+  display: grid;
+  gap: 0.4rem;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.stats > div {
+  display: grid;
+  gap: 0.4rem;
+  background: #171717;
+  padding: 0.85rem;
+  border: 1px solid #333;
+  border-radius: 0.5rem;
+}
+.stats span,
+.hint {
+  color: #b1b1b1;
+  font-size: 0.85rem;
+}
+.stats strong {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1rem, 3vw, 1.7rem);
+}
+.station {
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 0.75rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+.info,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.controls {
+  justify-content: center;
+}
+.controls span {
+  font-size: 0.85rem;
+  color: #b1b1b1;
+}
+.board {
+  width: min(100%, 30rem);
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  touch-action: manipulation;
+}
+.cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 1px solid #505050;
+  border-radius: 3px;
+  background: #363636;
+  color: #f5f5f5;
+  font-size: clamp(0.8rem, 3vw, 1.45rem);
+  font-weight: 800;
+  cursor: pointer;
+}
+.cell:not(:disabled):hover {
+  background: #505050;
+}
+.cell[data-revealed="true"] {
+  background: #202020;
+  border-color: #303030;
+}
+.cell[data-flagged="true"] {
+  color: #e83b45;
+}
+.cell[data-number="1"] {
+  color: #8ab4ff;
+}
+.cell[data-number="2"] {
+  color: #91d694;
+}
+.cell[data-number="3"] {
+  color: #ff858a;
+}
+.cell[data-number="4"] {
+  color: #c3a6ff;
+}
+.cell[data-number="5"] {
+  color: #ffba82;
+}
+.cell[data-number="6"] {
+  color: #8ee5e3;
+}
+.cell[data-number="7"] {
+  color: #f5f5f5;
+}
+.cell[data-number="8"] {
+  color: #b1b1b1;
+}
+.controls button,
+.primary,
+.secondary,
+.error button {
+  padding: 0.65rem 1rem;
+  border: 1px solid #505050;
+  border-radius: 0.4rem;
+  background: #242424;
+  color: #f5f5f5;
+  font-weight: 600;
+  cursor: pointer;
+}
+.controls button[aria-pressed="true"],
+.primary {
+  background: #b62634;
+  border-color: #b62634;
+}
+.shell button:focus-visible,
+.shell a:focus-visible {
+  outline: 2px solid #e83b45;
+  outline-offset: 2px;
+}
+.shell button:disabled {
+  cursor: default;
+}
+.controls button:disabled,
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+}
+.result {
+  display: grid;
+  gap: 0.75rem;
+  text-align: center;
+  justify-items: center;
+}
+.error {
+  color: #ffb5b5;
+  text-align: center;
+}
