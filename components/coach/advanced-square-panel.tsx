@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LocalCoachQuestions } from "@/components/coach/local-coach-questions";
 import {
   inspectAdvanced,
   overlapEvidence,
@@ -159,6 +160,34 @@ function OverlapLesson({ proof, index }: { proof: SquareAnalysis; index: number 
           </p>
         )}
       </div>
+      <LocalCoachQuestions
+        key={phase}
+        label="Ask about this overlap step"
+        context={`Overlap step ${phase + 1} of 3 · ${cellLabel(index, columns)}`}
+        questions={[
+          {
+            question: "What is this step showing?",
+            answer:
+              phase === 0
+                ? `${name(a)} requires ${a.remainingMines} mines in ${a.cells.length} covered squares.`
+                : phase === 1
+                  ? `The overlapping groups constrain the shared squares to ${sharedText} mines.`
+                  : `The conclusion marks ${certificate.result.length} squares containing ${certificate.mineCount} mines. ${selectedInResult ? "This includes your selected square." : "The remaining proof explains the selected square."}`,
+          },
+          {
+            question: "Which squares should I look at?",
+            answer:
+              [...marks]
+                .map(([i, mark]) => `${cellLabel(i, columns)}: ${mark}`)
+                .join("; ") || "Read the highlighted clues.",
+          },
+          {
+            question: "What do the letters mean?",
+            answer:
+              "A and B are groups of covered squares constrained by revealed numbers. AB is their shared area. M and the check mark represent earlier proven mines and safe squares.",
+          },
+        ]}
+      />
       <div className="coach-visual-controls">
         <button
           type="button"

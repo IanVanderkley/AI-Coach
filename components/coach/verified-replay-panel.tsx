@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { isReplayFocusCell } from "@/lib/coach/replay-focus";
 import { plainLessonTitle } from "@/lib/coach/plain-language";
 import { sameTeachingProof } from "@/lib/coach/review-display";
+import { MoveRiskPanel } from "@/components/coach/move-risk-panel";
+import { LocalCoachQuestions } from "@/components/coach/local-coach-questions";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ChevronLeft,
@@ -427,7 +429,7 @@ export function VerifiedReplayPanel({
       ? advanced.result
       : null;
   function runAdvanced() {
-    if (!showProofs || squareAnalysis?.classification !== "unresolved") return;
+    if (!showProofs) return;
     setPlaying(false);
     setAdvanced({
       game,
@@ -776,6 +778,45 @@ export function VerifiedReplayPanel({
           </ul>
         </div>
         <div className="coach-review-insight-pane">
+          {showProofs && (
+            <LocalCoachQuestions
+              key={`move-questions-${current.actionNumber}-${inspected}`}
+              label="Ask about this move or square"
+              context={`Move ${selectedIndex} · ${cellLabel(inspected, game.columns)}`}
+              questions={[
+                {
+                  question: "What happened on this move?",
+                  answer: opening
+                    ? "This is the opening reveal. The replay starts with the information exposed by that click."
+                    : explanation?.summary || current.explanation,
+                },
+                {
+                  question: "What do the numbers tell me about this square?",
+                  answer:
+                    squareAnalysis?.summary ??
+                    "No verified square analysis is available for this snapshot.",
+                },
+                {
+                  question: "What should I do differently next time?",
+                  answer:
+                    explanation?.nextStep ||
+                    "No specific improvement is established for this move. Check the visible numbers and available proofs before choosing a square.",
+                },
+              ]}
+            />
+          )}
+          {showProofs &&
+            !opening &&
+            current.changed &&
+            (current.move.action === "reveal" || current.move.action === "chord") && (
+              <MoveRiskPanel
+                key={`move-risk-${current.actionNumber}`}
+                frame={current}
+                columns={game.columns}
+                snapshot={advancedResult}
+                onAnalyze={runAdvanced}
+              />
+            )}
           {showProofs && squareAnalysis && (
             <SquareAnalysisPanel
               key={`square-${current.actionNumber}-${inspected}`}

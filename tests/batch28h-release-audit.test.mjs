@@ -255,7 +255,7 @@ test("training and conversations remain local, with conditional thread persisten
     assert.doesNotMatch(source(path), /fetch\(|\/api\/|supabase/);
   assert.match(
     source("components/coach/training-panel.tsx"),
-    /catalog\.length\s*\?\s*\(?\s*<TrainingBoardWorkspace\s+catalog=\{catalog\}\s*\/>/,
+    /catalog\.length\s*\?\s*\(?\s*<>(?:(?!<\/>)[\s\S])*?<TrainingBoardWorkspace\s+catalog=\{catalog\}\s*\/>/,
   );
   assert.match(
     source("components/coach/verified-follow-up.tsx"),

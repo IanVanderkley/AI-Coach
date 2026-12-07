@@ -1,4 +1,7 @@
-import { calculateComponentProbabilities } from "./component-probabilities.ts";
+import {
+  calculateComponentProbabilities,
+  calculateReducedComponentProbabilities,
+} from "./component-probabilities.ts";
 import { deduceVisibleBoard, type Proof, type VisibleCell } from "./verified-replay.ts";
 
 export const TRAINING_EXERCISE_VERSION = 1;
@@ -147,12 +150,21 @@ export function trainingVisibleBoard(exercise: TrainingExercise): VisibleCell[] 
 /** Exact enumeration must establish a nonempty set of compatible full layouts.
  * No partial enumeration or hidden layout can authorize an answer. Rule proofs
  * are optional explanation certificates and must agree with exact counts. */
-export function prepareTrainingExercise(value: unknown): TrainingPreparation {
+export function prepareTrainingExercise(
+  value: unknown,
+  retryReduced = false,
+): TrainingPreparation {
   const exercise = parseTrainingExercise(value);
   if (!exercise) return { ok: false, reason: "invalid" };
   const { rows, columns, mineCount, objective } = exercise;
   const board = trainingVisibleBoard(exercise);
-  const exact = calculateComponentProbabilities(rows, columns, mineCount, board);
+  const initial = calculateComponentProbabilities(rows, columns, mineCount, board);
+  // Personalized full-board exercises may retry once with proven values substituted.
+  // Both paths must still finish exact enumeration before an answer is authorized.
+  const exact =
+    retryReduced && initial.status === "limited"
+      ? calculateReducedComponentProbabilities(rows, columns, mineCount, board)
+      : initial;
   if (exact.status !== "complete")
     return {
       ok: false,

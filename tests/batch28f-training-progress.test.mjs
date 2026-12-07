@@ -186,7 +186,7 @@ test("only accepted answers are recorded; personalized workspace has no persiste
   assert.match(ui, /onAttempt=\{recordAttempt\}/);
   assert.match(
     ui,
-    /catalog\.length\s*\?\s*\(?\s*<TrainingBoardWorkspace\s+catalog=\{catalog\}\s*\/>/,
+    /catalog\.length\s*\?\s*\(?\s*<>(?:(?!<\/>)[\s\S])*?<TrainingBoardWorkspace\s+catalog=\{catalog\}\s*\/>/,
   );
   assert.match(ui, /Shared\s+by\s+anyone\s+using\s+this\s+browser/);
   assert.match(

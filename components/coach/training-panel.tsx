@@ -5,6 +5,7 @@ import { ChevronDown, GraduationCap } from "lucide-react";
 import {
   newTrainingSession,
   prepareAdaptiveTraining,
+  prepareStarterTraining,
   trainingCellAnswer,
   updateTrainingSession,
   type TrainingAction,
@@ -641,6 +642,7 @@ export function TrainingPanel() {
  * with the review; no account identifiers, hidden layouts or training writes. */
 export function ReviewTrainingPanel({ analysis }: { analysis: CompletedGameAnalysis }) {
   const [catalog, setCatalog] = useState<PreparedTrainingExercise[] | null>(null);
+  const [starterMode, setStarterMode] = useState(false);
   const hasMistakes = analysis.reviewed.some((frame) => frame.decision === "mistake");
   if (!hasMistakes) return null;
   return (
@@ -674,12 +676,48 @@ export function ReviewTrainingPanel({ analysis }: { analysis: CompletedGameAnaly
           Practice my mistakes
         </button>
       ) : catalog.length ? (
-        <TrainingBoardWorkspace catalog={catalog} />
+        <>
+          {starterMode && (
+            <p role="status">
+              Starter exercises · these are general examples, not positions from your
+              game.
+            </p>
+          )}
+          <TrainingBoardWorkspace catalog={catalog} />
+          {starterMode && (
+            <button
+              type="button"
+              className="coach-btn secondary"
+              onClick={() => {
+                setStarterMode(false);
+                setCatalog(null);
+              }}
+            >
+              Return to mistake exercises
+            </button>
+          )}
+        </>
       ) : (
-        <p role="status">
-          No supported exercise could be fully verified from the first few mistakes. Try
-          the starter exercises in Coaching instead.
-        </p>
+        <div>
+          <p role="status">
+            No supported exercise could be fully verified from the first few mistakes. A
+            board may exceed the exact search limit, or the move may not have a supported
+            verified exercise. Your original replay and proofs remain available.
+          </p>
+          <button
+            type="button"
+            className="coach-btn secondary"
+            onClick={() => {
+              const starter = prepareStarterTraining();
+              if (starter?.length) {
+                setStarterMode(true);
+                setCatalog(starter);
+              }
+            }}
+          >
+            Try verified starter exercises
+          </button>
+        </div>
       )}
     </section>
   );

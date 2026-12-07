@@ -73,6 +73,10 @@ export function prepareReviewTraining(
     )
       continue;
     const index = row * columns + col;
+    const knownMineChord =
+      frame.mistakeType === "revealed-known-mine" &&
+      action === "chord" &&
+      typeof cells[index] === "number";
     let objective: TrainingObjective;
     let title: string;
     if (
@@ -89,34 +93,69 @@ export function prepareReviewTraining(
     ) {
       objective = { kind: "classify-square", index };
       title = "Check the square before revealing";
+    } else if (knownMineChord) {
+      // Find an exactly proven, unflagged mine that the chord would open.
+      objective = { kind: "flag-mine" };
+      title = "Check a square opened by the chord";
     } else if (
       frame.mistakeType === "unnecessary-guess" &&
       (action === "reveal" || action === "chord")
     ) {
       objective = { kind: "reveal-safe" };
       title = "Find a guaranteed-safe alternative";
-    } else continue; // A chord on a revealed clue is not a covered-square classification.
+    } else continue;
     const displayMove =
       opening === null ? frame.actionNumber : frame.actionNumber - opening - 1;
     if (displayMove < 1) continue;
-    const result = prepareTrainingExercise({
-      version: 1,
-      id: `review-move-${frame.actionNumber}`,
-      title: `Revisit move ${displayMove}: ${title}`,
-      difficulty:
-        rows * columns <= 81
-          ? "beginner"
-          : rows * columns <= 256
-            ? "intermediate"
-            : "advanced",
-      rows,
-      columns,
-      mineCount,
-      cells,
-      objective,
-    });
+    const result = prepareTrainingExercise(
+      {
+        version: 1,
+        id: `review-move-${frame.actionNumber}`,
+        title: `Revisit move ${displayMove}: ${title}`,
+        difficulty:
+          rows * columns <= 81
+            ? "beginner"
+            : rows * columns <= 256
+              ? "intermediate"
+              : "advanced",
+        rows,
+        columns,
+        mineCount,
+        cells,
+        objective,
+      },
+      true,
+    );
     if (!result.ok) continue;
     const { solution } = result.prepared;
+    if (knownMineChord) {
+      if (solution.kind !== "select-square") continue;
+      const neighbouringFlags = cells.filter(
+        (cell, i) =>
+          cell === "flagged" &&
+          Math.abs(Math.floor(i / columns) - row) <= 1 &&
+          Math.abs((i % columns) - col) <= 1,
+      ).length;
+      if (neighbouringFlags !== cells[index]) continue;
+      const target = solution.indices.find(
+        (i) =>
+          i !== index &&
+          cells[i] === "covered" &&
+          Math.abs(Math.floor(i / columns) - row) <= 1 &&
+          Math.abs((i % columns) - col) <= 1,
+      );
+      if (target === undefined) continue;
+      // Reuse the exact verified classification, never the recorded outcome.
+      exercises.push({
+        ...result.prepared,
+        exercise: {
+          ...result.prepared.exercise,
+          objective: { kind: "classify-square", index: target },
+        },
+        solution: { kind: "classify-square", classification: "mine" },
+      });
+      continue;
+    }
     if (
       objective.kind === "classify-square" &&
       (solution.kind !== "classify-square" ||

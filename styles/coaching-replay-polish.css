@@ -711,3 +711,39 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+
+/* Batch 29F: local, contextual coaching questions and explicit move risk review. */
+#coach-replay-workspace :is(.coach-local-questions, .coach-move-risk) {
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--line, #444);
+  border-radius: 8px;
+  min-width: 0;
+}
+#coach-replay-workspace :is(.coach-local-questions, .coach-move-risk) > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 5px;
+}
+#coach-replay-workspace
+  :is(.coach-local-questions, .coach-move-risk)
+  > summary:focus-visible {
+  outline: 2px solid #ff909e;
+  outline-offset: 3px;
+}
+#coach-replay-workspace .coach-local-questions .coach-visual-controls {
+  flex-wrap: wrap;
+}
+#coach-replay-workspace .coach-local-questions button[aria-pressed="true"] {
+  border-color: #ff909e;
+}
+#coach-replay-workspace .coach-local-answer {
+  overflow-wrap: anywhere;
+}
+#coach-replay-workspace .coach-local-answer > span {
+  display: block;
+  margin-top: 6px;
+}
+#coach-replay-workspace .coach-move-risk ul {
+  padding-inline-start: 22px;
+}

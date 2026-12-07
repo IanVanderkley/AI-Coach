@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { LocalCoachQuestions } from "@/components/coach/local-coach-questions";
+import { cellLabel } from "@/lib/coach/teaching-review";
 import type { TeachingExplanation } from "@/lib/coach/teaching-review";
 import { describeTechnicalProof, proofStepIndices } from "@/lib/coach/proof-presentation";
 import type { ProofVisual } from "@/lib/coach/verified-replay";
@@ -165,6 +167,27 @@ export function TeachingProof({
               <li key={index}>
                 <strong>{step.title}</strong>
                 <p>{step.text}</p>
+                <LocalCoachQuestions
+                  label="Ask about this proof step"
+                  context={`Proof step ${index + 1}: ${step.title}`}
+                  questions={[
+                    { question: "Why does this step work?", answer: step.text },
+                    {
+                      question: "Which numbers support this step?",
+                      answer: step.clues.length
+                        ? step.clues
+                            .map((i) => cellLabel(i, explanation.columns))
+                            .join("; ")
+                        : "This step does not cite individual numbered squares. Read its deduction above.",
+                    },
+                    {
+                      question: "Does this depend on earlier steps?",
+                      answer: step.dependencies.length
+                        ? `Earlier proven squares: ${step.dependencies.map((i) => cellLabel(i, explanation.columns)).join("; ")}. Review the preceding proof steps.`
+                        : "No earlier proven squares are required by this step.",
+                    },
+                  ]}
+                />
               </li>
             );
           const lesson = describeVisual(visual);
@@ -208,6 +231,21 @@ export function TeachingProof({
                   </p>
                 </div>
               </div>
+              <LocalCoachQuestions
+                label="Ask about this proof step"
+                context={`Proof step ${index + 1}: ${lesson.title}`}
+                questions={[
+                  {
+                    question: "Why does this step work?",
+                    answer: `${lesson.introduction} ${lesson.reasoning} ${lesson.conclusion}`,
+                  },
+                  {
+                    question: "Which exact numbers support this?",
+                    answer: describeTechnicalProof(visual, explanation.columns).join(" "),
+                  },
+                  { question: "How can I use this next time?", answer: lesson.habit },
+                ]}
+              />
               <details className="coach-proof-technical" open={technical}>
                 <summary>Exact numbers and coordinates</summary>
                 {describeTechnicalProof(visual, explanation.columns).map((line, i) => (

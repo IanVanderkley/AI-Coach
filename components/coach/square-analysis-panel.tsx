@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LocalCoachQuestions } from "@/components/coach/local-coach-questions";
 import { buildVisualLesson, type VisualPhase } from "@/lib/coach/visual-deduction";
 import { TeachingProof } from "@/components/coach/teaching-proof";
 import type { SquareAnalysis, SquareClassification } from "@/lib/coach/square-analysis";
@@ -217,6 +218,30 @@ function GuidedDeduction({
           </p>
         )}
       </div>
+      <LocalCoachQuestions
+        key={position}
+        label="Ask about this visual step"
+        context={`Visual step ${position + 1} of ${lesson.phases.length} · ${phase.title}`}
+        questions={[
+          { question: "What does this step mean?", answer: phase.text },
+          {
+            question: "Which squares should I look at?",
+            answer:
+              [...phase.marks]
+                .map(
+                  ([i, role]) =>
+                    `${cellLabel(i, analysis.explanation.columns)}: ${roleLabels[role]}`,
+                )
+                .join("; ") || "Read the visible numbers in the highlighted area.",
+          },
+          {
+            question: "What is the calculation?",
+            answer:
+              phase.equation ||
+              "Read the clue and count the covered squares in the highlighted group. This phase does not display a separate equation.",
+          },
+        ]}
+      />
       <div className="coach-visual-controls" aria-label="Visual lesson navigation">
         <button
           type="button"
