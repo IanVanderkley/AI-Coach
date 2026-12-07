@@ -17,6 +17,11 @@ import { useGameViewportScroll } from "@/components/play/use-game-viewport-scrol
 import { visibleBoardHash } from "@/lib/coach/visible-board-hash";
 import { recordPracticeBest } from "@/lib/practice/personal-best";
 import { completedPracticeSeconds } from "@/lib/practice/clock";
+import {
+  completedCompetitionMs,
+  formatCompetitionTime,
+  type CompetitionBoardResult,
+} from "@/lib/events/local-competition-clock";
 import { savePracticeReviewHandoff } from "@/lib/practice/review-handoff";
 import type { PracticeSession } from "@/lib/practice/history";
 import type { DifficultySettings } from "@/lib/game-settings";
@@ -45,6 +50,8 @@ type MinesweeperBoardProps = {
   onGameComplete?: (session: PracticeSession) => Promise<string | null>;
   /** Called when a fresh game starts, so the previous report can be cleared. */
   onGameStart?: () => void;
+  /** One supervised attempt per mount. The parent owns reservation and submission. */
+  competition?: { onComplete: (result: CompetitionBoardResult) => void };
 };
 
 const numberClasses: Record<number, string> = {
@@ -191,12 +198,18 @@ export function MinesweeperBoard({
   settings,
   onGameComplete,
   onGameStart,
+  competition,
 }: MinesweeperBoardProps) {
+  const isCompetition = competition !== undefined;
   const { rows, columns, mines } = settings;
+  if (isCompetition && (rows !== 9 || columns !== 9 || mines !== 10)) {
+    throw new Error("Competition requires a Beginner board");
+  }
   const [board, setBoard] = useState<GameCell[][]>(() => emptyBoard(rows, columns));
   const [status, setStatus] = useState<GameStatus>("ready");
   const [firstClick, setFirstClick] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [competitionElapsedMs, setCompetitionElapsedMs] = useState(0);
   const [inputMode, setInputMode] = useState<InputMode>("reveal");
   const [focusedCell, setFocusedCell] = useState({ row: 0, col: 0 });
   const [paused, setPaused] = useState(false);
@@ -252,18 +265,18 @@ export function MinesweeperBoard({
   // player sees or sends to the coach comes from this one function.
   const activeElapsedMs = useCallback(() => {
     if (startedAtRef.current === null) return 0;
-    const now = Date.now();
+    const now = isCompetition ? performance.now() : Date.now();
     const currentPause = pausedAtRef.current === null ? 0 : now - pausedAtRef.current;
     return Math.max(
       0,
       now - startedAtRef.current - pausedTotalRef.current - currentPause,
     );
-  }, []);
+  }, [isCompetition]);
 
   // Do not write while a saved-game decision is pending. A completed game
   // clears its snapshot and remains in the normal completed-game repository.
   const persistCurrent = useCallback(() => {
-    if (!recoveryActiveRef.current) return;
+    if (isCompetition || !recoveryActiveRef.current) return;
     let storage: Storage | null = null;
     try {
       storage = window.localStorage;
@@ -293,11 +306,17 @@ export function MinesweeperBoard({
       updatedAt: Date.now(),
     };
     savePracticeRecovery(storage, settings, snapshot);
-  }, [activeElapsedMs, settings]);
+  }, [activeElapsedMs, isCompetition, settings]);
 
   // Read the stored game before enabling autosave, or the empty initial board
   // could overwrite the saved match during hydration.
   useEffect(() => {
+    if (isCompetition) {
+      // Competition never opens or modifies a personal Practice snapshot.
+      recoveryActiveRef.current = false;
+      setRecoveryReady(true);
+      return;
+    }
     let saved: PracticeRecoverySnapshot | null = null;
     try {
       saved = readPracticeRecovery(window.localStorage, settings);
@@ -307,7 +326,7 @@ export function MinesweeperBoard({
     setPendingRecovery(saved);
     recoveryActiveRef.current = !saved;
     setRecoveryReady(true);
-  }, [settings]);
+  }, [isCompetition, settings]);
 
   // Save after board actions, flag/mode changes, and manual pause/resume.
   useEffect(() => {
@@ -317,6 +336,7 @@ export function MinesweeperBoard({
   // Flush the latest timer on navigation, refresh and tab backgrounding.
   // Backgrounding auto-pauses and masks the board until the player resumes.
   useEffect(() => {
+    if (isCompetition) return;
     const flush = () => persistCurrent();
     const pauseAndPersist = () => {
       const current = recoveryViewRef.current;
@@ -344,15 +364,19 @@ export function MinesweeperBoard({
       window.removeEventListener("pagehide", pauseAndPersist);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [activeElapsedMs, persistCurrent]);
+  }, [activeElapsedMs, isCompetition, persistCurrent]);
 
   useEffect(() => {
     if (!clockStarted || gameOver || paused) return;
-    const update = () => setElapsedSeconds(Math.floor(activeElapsedMs() / 1000));
+    const update = () => {
+      const elapsed = activeElapsedMs();
+      if (isCompetition) setCompetitionElapsedMs(Math.floor(elapsed));
+      else setElapsedSeconds(Math.floor(elapsed / 1000));
+    };
     update();
     // The interval only triggers a re-render; the value itself is derived from
     // timestamps, so throttling in a background tab cannot lose time.
-    const timer = window.setInterval(update, 500);
+    const timer = window.setInterval(update, isCompetition ? 100 : 500);
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") update();
     };
@@ -361,12 +385,12 @@ export function MinesweeperBoard({
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [activeElapsedMs, clockStarted, gameOver, paused]);
+  }, [activeElapsedMs, clockStarted, gameOver, isCompetition, paused]);
 
   const recordMove = useCallback(
     (row: number, col: number, action: GameplayMove["action"]) => {
-      if (startedAtRef.current === null) {
-        startedAtRef.current = Date.now();
+      if (startedAtRef.current === null && (!isCompetition || action === "reveal")) {
+        startedAtRef.current = isCompetition ? performance.now() : Date.now();
         setClockStarted(true);
       }
       movesRef.current.push({
@@ -376,11 +400,11 @@ export function MinesweeperBoard({
         atMs: activeElapsedMs(),
       });
     },
-    [activeElapsedMs],
+    [activeElapsedMs, isCompetition],
   );
 
   const togglePause = useCallback(() => {
-    if (gameOver || !clockStarted) return;
+    if (isCompetition || gameOver || !clockStarted) return;
     if (pausedAtRef.current === null) {
       pausedAtRef.current = Date.now();
       setElapsedSeconds(Math.floor(activeElapsedMs() / 1000));
@@ -390,13 +414,21 @@ export function MinesweeperBoard({
       pausedAtRef.current = null;
       setPaused(false);
     }
-  }, [activeElapsedMs, clockStarted, gameOver]);
+  }, [activeElapsedMs, clockStarted, gameOver, isCompetition]);
 
   // Hand the finished game to the coaching flow exactly once.
   useEffect(() => {
     if (status !== "won" && status !== "lost") return;
     if (reportedRef.current) return;
     reportedRef.current = true;
+
+    if (competition) {
+      // Exit before Practice bests, history, XP, recovery or coaching handoffs.
+      const durationMs = completedCompetitionMs(movesRef.current.at(-1)?.atMs);
+      setCompetitionElapsedMs(durationMs);
+      competition.onComplete({ outcome: status, durationMs });
+      return;
+    }
 
     // The terminal action already has a timestamp. React scheduling, animation,
     // or a backgrounded tab must not add time to a completed recording.
@@ -456,6 +488,7 @@ export function MinesweeperBoard({
     activeElapsedMs,
     status,
     onGameComplete,
+    competition,
     settings.label,
     rows,
     columns,
@@ -464,6 +497,7 @@ export function MinesweeperBoard({
   ]);
 
   const newGame = useCallback(() => {
+    if (isCompetition) return;
     try {
       clearPracticeRecovery(window.localStorage, settings);
     } catch {
@@ -491,10 +525,10 @@ export function MinesweeperBoard({
     pausedTotalRef.current = 0;
     lastChordRef.current = null;
     reportedRef.current = false;
-  }, [rows, columns, onGameStart, settings]);
+  }, [rows, columns, onGameStart, settings, isCompetition]);
 
   const resumeSavedGame = useCallback(() => {
-    if (!pendingRecovery) return;
+    if (isCompetition || !pendingRecovery) return;
     const saved = pendingRecovery;
     // Restore exactly the same mine layout, visible cells and stamped move list.
     // Time spent on other pages is excluded; Resume Game starts the clock now.
@@ -528,14 +562,14 @@ export function MinesweeperBoard({
     recoveryActiveRef.current = true;
     setGameViewRevision((revision) => revision + 1);
     onGameStart?.();
-  }, [pendingRecovery, onGameStart]);
+  }, [pendingRecovery, onGameStart, isCompetition]);
 
   const discardSavedGame = useCallback(() => {
     newGame();
   }, [newGame]);
 
   const requestNewGame = useCallback(() => {
-    if (!recoveryReady || pendingRecovery) return;
+    if (isCompetition || !recoveryReady || pendingRecovery) return;
     if (!gameOver && movesRef.current.length > 0) {
       replaceWasPausedRef.current = paused;
       if (!paused && startedAtRef.current !== null) {
@@ -548,7 +582,15 @@ export function MinesweeperBoard({
       return;
     }
     newGame();
-  }, [recoveryReady, pendingRecovery, gameOver, paused, activeElapsedMs, newGame]);
+  }, [
+    recoveryReady,
+    pendingRecovery,
+    gameOver,
+    paused,
+    activeElapsedMs,
+    newGame,
+    isCompetition,
+  ]);
 
   const keepExistingGame = useCallback(() => {
     setReplaceOpen(false);
@@ -755,7 +797,12 @@ export function MinesweeperBoard({
         minesRemaining={mines - flaggedCount}
         totalMines={mines}
         flaggedCount={flaggedCount}
-        elapsedTime={formatTime(elapsedSeconds)}
+        elapsedTime={
+          isCompetition
+            ? formatCompetitionTime(competitionElapsedMs)
+            : formatTime(elapsedSeconds)
+        }
+        mode={isCompetition ? "competition" : "practice"}
         difficulty={settings.label}
         status={
           !recoveryReady
@@ -789,36 +836,38 @@ export function MinesweeperBoard({
             <FlagTriangleRight size={15} aria-hidden="true" /> Flag
           </button>
         </div>
-        <div className="practice-actions">
-          <button
-            type="button"
-            className="mode-button pause-button"
-            aria-pressed={paused}
-            onClick={togglePause}
-            disabled={
-              gameOver ||
-              !clockStarted ||
-              !recoveryReady ||
-              pendingRecovery !== null ||
-              replaceOpen
-            }
-          >
-            {paused ? (
-              <Play size={15} aria-hidden="true" />
-            ) : (
-              <Pause size={15} aria-hidden="true" />
-            )}
-            {paused ? "Resume" : "Pause"}
-          </button>
-          <button
-            type="button"
-            className="new-game"
-            onClick={requestNewGame}
-            disabled={!recoveryReady || pendingRecovery !== null || replaceOpen}
-          >
-            <RotateCcw size={15} aria-hidden="true" /> New Game
-          </button>
-        </div>
+        {!isCompetition && (
+          <div className="practice-actions">
+            <button
+              type="button"
+              className="mode-button pause-button"
+              aria-pressed={paused}
+              onClick={togglePause}
+              disabled={
+                gameOver ||
+                !clockStarted ||
+                !recoveryReady ||
+                pendingRecovery !== null ||
+                replaceOpen
+              }
+            >
+              {paused ? (
+                <Play size={15} aria-hidden="true" />
+              ) : (
+                <Pause size={15} aria-hidden="true" />
+              )}
+              {paused ? "Resume" : "Pause"}
+            </button>
+            <button
+              type="button"
+              className="new-game"
+              onClick={requestNewGame}
+              disabled={!recoveryReady || pendingRecovery !== null || replaceOpen}
+            >
+              <RotateCcw size={15} aria-hidden="true" /> New Game
+            </button>
+          </div>
+        )}
       </div>
 
       {gameOver && (
@@ -839,7 +888,7 @@ export function MinesweeperBoard({
             </strong>
             <span>
               {status === "won"
-                ? `You cleared the board in ${formatTime(elapsedSeconds)}. Great work!`
+                ? `You cleared the board in ${isCompetition ? formatCompetitionTime(competitionElapsedMs) : formatTime(elapsedSeconds)}. Great work!`
                 : "That mine ended your run. Every game is a chance to improve."}
             </span>
           </div>
@@ -958,23 +1007,32 @@ export function MinesweeperBoard({
         </div>
       </div>
 
-      <PracticeRecoveryDialog
-        saved={pendingRecovery}
-        replaceOpen={replaceOpen}
-        difficulty={settings.label}
-        onResume={resumeSavedGame}
-        onDiscardSaved={discardSavedGame}
-        onReplace={newGame}
-        onKeepPlaying={keepExistingGame}
-      />
+      {!isCompetition && (
+        <>
+          <PracticeRecoveryDialog
+            saved={pendingRecovery}
+            replaceOpen={replaceOpen}
+            difficulty={settings.label}
+            onResume={resumeSavedGame}
+            onDiscardSaved={discardSavedGame}
+            onReplace={newGame}
+            onKeepPlaying={keepExistingGame}
+          />
 
-      <PracticeResultDialog
-        result={gameOver && resultsOpen ? resultSummary : null}
-        onPlayAgain={newGame}
-        onDismiss={() => setResultsOpen(false)}
-      />
+          <PracticeResultDialog
+            result={gameOver && resultsOpen ? resultSummary : null}
+            onPlayAgain={newGame}
+            onDismiss={() => setResultsOpen(false)}
+          />
 
-      <BoardControlsGuide mode="practice" rows={rows} columns={columns} mines={mines} />
+          <BoardControlsGuide
+            mode="practice"
+            rows={rows}
+            columns={columns}
+            mines={mines}
+          />
+        </>
+      )}
     </section>
   );
 }

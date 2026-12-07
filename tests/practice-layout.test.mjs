@@ -20,7 +20,10 @@ test("Practice difficulty cards use native radio inputs and retain persisted per
 test("Practice displays real timer, flag count, remaining mines and honest game state", () => {
   assert.match(board, /flaggedCount=\{flaggedCount\}/);
   assert.match(board, /minesRemaining=\{mines - flaggedCount\}/);
-  assert.match(board, /elapsedTime=\{formatTime\(elapsedSeconds\)\}/);
+  assert.match(
+    board,
+    /elapsedTime=\{\s*isCompetition\s*\?\s*formatCompetitionTime\(competitionElapsedMs\)\s*:\s*formatTime\(elapsedSeconds\)\s*\}/,
+  );
   assert.match(stats, /Time elapsed/);
   assert.match(stats, /Flags placed/);
   assert.match(stats, /Mines left/);

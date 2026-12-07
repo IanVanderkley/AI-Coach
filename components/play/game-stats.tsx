@@ -6,6 +6,7 @@ type GameStatsProps = {
   flaggedCount: number;
   elapsedTime: string;
   difficulty: string;
+  mode?: "practice" | "competition";
   status: "loading" | "saved" | "ready" | "playing" | "paused" | "won" | "lost";
 };
 
@@ -25,6 +26,7 @@ export function GameStats({
   flaggedCount,
   elapsedTime,
   difficulty,
+  mode = "practice",
   status,
 }: GameStatsProps) {
   return (
@@ -33,7 +35,9 @@ export function GameStats({
         <span className="practice-match-status" data-status={status} role="status">
           <span aria-hidden="true" /> {labels[status]}
         </span>
-        <span>Practice · {difficulty}</span>
+        <span>
+          {mode === "competition" ? "Competition" : "Practice"} · {difficulty}
+        </span>
       </div>
       <dl className="game-stats practice-metrics">
         <div className="stat">
