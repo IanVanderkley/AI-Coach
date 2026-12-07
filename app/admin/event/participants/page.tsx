@@ -10,6 +10,7 @@ import {
   type ParticipantFilter,
 } from "@/lib/events/participant-management";
 import { loadManagedParticipants } from "@/lib/events/participant-management-server";
+import { ContactControl } from "./contact-control";
 import styles from "./participants.module.css";
 
 export const dynamic = "force-dynamic";
@@ -156,6 +157,7 @@ export default async function ParticipantsPage({
                         </ol>
                       </details>
                     )}
+                    <ContactControl participantId={participant.id} />
                   </article>
                 ))}
               </section>
@@ -178,8 +180,8 @@ export default async function ParticipantsPage({
           </>
         )}
         <p className={styles.hint}>
-          Read-only records. Contact details and prize management are not available on
-          this page.
+          Read-only records. Reveal contact details privately, only when needed to contact
+          the prize winner.
         </p>
       </main>
     </>

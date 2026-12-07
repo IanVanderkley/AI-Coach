@@ -131,8 +131,9 @@ export default async function EventPage({
                     <input name="email" type="email" maxLength={254} autoComplete="off" />
                   </label>
                   <p className={styles.hint}>
-                    Only used to contact winners. Never shown on the leaderboard. Contact
-                    records will be removed after prizes are distributed.
+                    Providing an email allows us to contact you if you win the $50 CAD
+                    first-place prize. Never shown on the leaderboard. Contact records
+                    will be removed after the prize is distributed.
                   </p>
                   <label className={styles.consent}>
                     <input type="checkbox" name="consent" required />I agree to have my
