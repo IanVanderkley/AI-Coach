@@ -1,20 +1,16 @@
 import Link from "next/link";
-import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/play/navbar";
 import { getVerifiedAdministrator } from "@/lib/account/server-authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EVENT_ID } from "@/lib/events/registration";
-import { changeEventStatus, registerParticipant } from "./actions";
+import { changeEventStatus } from "./actions";
 import styles from "./event.module.css";
 
 export const dynamic = "force-dynamic";
 const notices: Record<string, string> = {
-  registered: "Participant registered successfully.",
   updated: "Event status updated.",
-  invalid:
-    "Enter an appropriate name and check the registration fields and leaderboard consent.",
-  closed: "Registration is closed.",
+  invalid: "Invalid event status request.",
   error: "The request could not be saved. Refresh before retrying.",
 };
 
@@ -82,8 +78,14 @@ export default async function EventPage({
           <>
             <section className={styles.panel}>
               <h2>Fastest Clear Challenge</h2>
-              <Link href="/admin/event/leaderboard" prefetch={false}>
-                Open live competition leaderboard
+              <Link
+                className={styles.button}
+                href="/admin/event/leaderboard"
+                prefetch={false}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open event leaderboard (new tab)
               </Link>
               <p>
                 Beginner · 9 × 9 · 10 mines · {data.event.attempt_limit} attempts per
@@ -103,57 +105,17 @@ export default async function EventPage({
               </form>
             </section>
             <section className={styles.panel}>
-              <h2>Register participant</h2>
+              <h2>Participant registration</h2>
               <p className={styles.hint}>
-                Use an appropriate first name and last initial for the public display.
+                Use the separate registration screen at the competition booth.
               </p>
-              {data.event.is_open ? (
-                <form className={styles.form} action={registerParticipant}>
-                  <input type="hidden" name="registrationId" value={randomUUID()} />
-                  <div className={styles.names}>
-                    <label>
-                      First name
-                      <input
-                        name="firstName"
-                        required
-                        maxLength={80}
-                        autoComplete="off"
-                      />
-                    </label>
-                    <label>
-                      Last initial
-                      <input
-                        name="lastInitial"
-                        required
-                        maxLength={4}
-                        autoComplete="off"
-                      />
-                    </label>
-                  </div>
-                  <label>
-                    Email (optional)
-                    <input name="email" type="email" maxLength={254} autoComplete="off" />
-                  </label>
-                  <p className={styles.hint}>
-                    Providing an email allows us to contact you if you win the $50 CAD
-                    first-place prize. Never shown on the leaderboard. Contact records
-                    will be removed after the prize is distributed.
-                  </p>
-                  <label className={styles.consent}>
-                    <input type="checkbox" name="consent" required />I agree to have my
-                    first name, last initial and score displayed on the event leaderboard.
-                  </label>
-                  <button className={styles.button} type="submit">
-                    Register participant
-                  </button>
-                </form>
-              ) : (
-                <p>Open registration to add participants.</p>
-              )}
-              <p className={styles.hint}>
-                Staff-operated registration and supervised gameplay. Open a participant's
-                station when they are ready to compete.
-              </p>
+              <Link
+                className={styles.button}
+                href="/admin/event/register"
+                prefetch={false}
+              >
+                Open registration screen
+              </Link>
             </section>
             <section className={styles.panel}>
               <h2>Participants ({data.count})</h2>

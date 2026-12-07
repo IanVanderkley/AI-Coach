@@ -33,7 +33,7 @@ export async function changeEventStatus(form: FormData) {
 export async function registerParticipant(form: FormData) {
   await requireAdministrator();
   const registration = parseRegistration(form);
-  if (!registration) redirect("/admin/event?status=invalid");
+  if (!registration) redirect("/admin/event/register?status=invalid");
   let status = "error";
   try {
     const { data, error } = await createAdminClient().rpc(
@@ -51,5 +51,6 @@ export async function registerParticipant(form: FormData) {
   } catch {
     // Contact information must not appear in logs or error responses.
   }
-  redirect(`/admin/event?status=${status}`);
+  if (status === "registered") redirect(`/admin/event/play/${registration.id}`);
+  redirect(`/admin/event/register?status=${status}`);
 }

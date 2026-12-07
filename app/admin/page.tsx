@@ -36,6 +36,13 @@ export default async function AdminPage() {
           <h2 id="event-heading">EmergEx 2026</h2>
           <p>Manage participant registration and open or close the competition.</p>
           <Link href="/admin/event">Manage EmergEx event</Link>
+          <Link
+            className={styles.eventButton}
+            href="/admin/event/leaderboard"
+            prefetch={false}
+          >
+            EmergEx 2026 event leaderboard
+          </Link>
           <Link href="/">Return to Practice</Link>
         </section>
       </main>

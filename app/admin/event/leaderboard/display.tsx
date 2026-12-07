@@ -14,6 +14,7 @@ export function LeaderboardDisplay() {
     "loading",
   );
   const [fullscreenError, setFullscreenError] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const display = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -56,10 +57,18 @@ export function LeaderboardDisplay() {
     };
   }, []);
 
+  useEffect(() => {
+    const updateFullscreen = () =>
+      setFullscreen(document.fullscreenElement === display.current);
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    updateFullscreen();
+    return () => document.removeEventListener("fullscreenchange", updateFullscreen);
+  }, []);
+
   async function toggleFullscreen() {
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await display.current?.requestFullscreen();
+      if (document.fullscreenElement === display.current) await document.exitFullscreen();
+      else if (display.current) await display.current.requestFullscreen();
       setFullscreenError(false);
     } catch {
       setFullscreenError(true);
@@ -75,8 +84,26 @@ export function LeaderboardDisplay() {
           Fastest Clear<span>.</span>
         </h1>
         <p>Beginner · 9 × 9 · 10 mines · Best of three attempts</p>
+        <p className={styles.prize}>$50 CAD first-place prize</p>
+        <div className={styles.challengeAction}>
+          {status === "live" && snapshot?.isOpen ? (
+            <Link
+              className={styles.playChallenge}
+              href="/admin/event/register"
+              prefetch={false}
+            >
+              Play the Challenge
+            </Link>
+          ) : (
+            <p className={styles.note}>
+              {status === "live"
+                ? "Registration is closed."
+                : "Registration availability is being checked."}
+            </p>
+          )}
+        </div>
       </header>
-      <div className={styles.status} role="status">
+      <div className={styles.status} data-state={status} role="status">
         {status === "live"
           ? snapshot?.isOpen
             ? "Live · Event open"
@@ -145,9 +172,8 @@ export function LeaderboardDisplay() {
         <p className={styles.empty}>Waiting for confirmed leaderboard data.</p>
       )}
       <footer className={styles.controls}>
-        <Link href="/admin/event">Return to event</Link>
         <button type="button" onClick={() => void toggleFullscreen()}>
-          Toggle fullscreen
+          {fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         </button>
         {fullscreenError && (
           <span role="status">

@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MinesweeperBoard } from "@/components/play/minesweeper-board";
 import { DIFFICULTY_SETTINGS } from "@/lib/game-settings";
-import {
-  formatCompetitionTime,
-  type CompetitionBoardResult,
-} from "@/lib/events/local-competition-clock";
+import type { CompetitionBoardResult } from "@/lib/events/local-competition-clock";
+import { formatLeaderboardTime } from "@/lib/events/local-leaderboard";
 import type { LocalAttemptReceipt } from "@/lib/events/local-attempts";
 import {
   bestStationTime,
@@ -203,10 +201,19 @@ export function CompetitionStation({ snapshot }: { snapshot: StationSnapshot }) 
           <p className="eyebrow">EMERGEX 2026 · FASTEST CLEAR CHALLENGE</p>
           <h1>{snapshot.displayName}</h1>
           <p>Beginner · 9 × 9 · 10 mines</p>
+          <Link
+            className={styles.secondary}
+            href="/admin/event/leaderboard"
+            prefetch={false}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Event leaderboard (new tab)
+          </Link>
         </div>
         <div className={styles.best}>
           <span>Best saved clear</span>
-          <strong>{best === null ? "—" : formatCompetitionTime(best)}</strong>
+          <strong>{best === null ? "—" : formatLeaderboardTime(best)}</strong>
         </div>
       </header>
       <section className={styles.slots} aria-label="Competition attempts">
@@ -217,7 +224,7 @@ export function CompetitionStation({ snapshot }: { snapshot: StationSnapshot }) 
             : attempt.status === "active"
               ? "Reserved"
               : attempt.status === "won"
-                ? formatCompetitionTime(attempt.durationMs!)
+                ? formatLeaderboardTime(attempt.durationMs!)
                 : attempt.status === "lost"
                   ? "Mine hit"
                   : "Forfeited";
@@ -234,7 +241,10 @@ export function CompetitionStation({ snapshot }: { snapshot: StationSnapshot }) 
         })}
       </section>
       <p className={styles.remaining}>
-        {remaining} of {snapshot.limit} attempts unreserved · Supervised local scores
+        <strong>
+          {remaining} {remaining === 1 ? "attempt" : "attempts"} remaining
+        </strong>
+        <span>Best of {snapshot.limit} · Supervised local scores</span>
       </p>
       {boardId && active?.id === boardId && (
         <section className={styles.board}>
@@ -263,7 +273,7 @@ export function CompetitionStation({ snapshot }: { snapshot: StationSnapshot }) 
             </h2>
             {pending.durationMs !== null && (
               <p className={styles.resultTime}>
-                {formatCompetitionTime(pending.durationMs)}
+                {formatLeaderboardTime(pending.durationMs)}
               </p>
             )}
             <p role="status">
@@ -314,7 +324,7 @@ export function CompetitionStation({ snapshot }: { snapshot: StationSnapshot }) 
               <p role="status">
                 Last saved result:{" "}
                 {last?.status === "won" && last.durationMs !== null
-                  ? `Victory — ${formatCompetitionTime(last.durationMs)}`
+                  ? `Victory — ${formatLeaderboardTime(last.durationMs)}`
                   : last?.status === "lost"
                     ? "Mine hit"
                     : "Forfeited"}
@@ -351,8 +361,12 @@ export function CompetitionStation({ snapshot }: { snapshot: StationSnapshot }) 
           </button>
         )}
         {!locked && ready && (
-          <Link className={styles.secondary} href="/admin/event">
-            Return to participant registration
+          <Link
+            className={styles.secondary}
+            href="/admin/event/leaderboard"
+            prefetch={false}
+          >
+            Return to leaderboard
           </Link>
         )}
       </section>

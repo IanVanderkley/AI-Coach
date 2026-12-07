@@ -187,6 +187,17 @@ export function Navbar() {
               </button>
             );
           })}
+          {administrator && (
+            <Link
+              href="/admin/event/leaderboard"
+              prefetch={false}
+              className={`nav-item${pathname === "/admin/event/leaderboard" ? " active" : ""}`}
+              aria-current={pathname === "/admin/event/leaderboard" ? "page" : undefined}
+            >
+              <Trophy size={18} strokeWidth={1.7} aria-hidden="true" />
+              <span>Event leaderboard</span>
+            </Link>
+          )}
         </nav>
 
         <div className="nav-account">

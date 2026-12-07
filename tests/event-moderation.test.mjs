@@ -79,3 +79,50 @@ test("new migration scopes removal and cleanup and restricts execution", () => {
   assert.match(sql, /from public, anon, authenticated, service_role/);
   assert.match(sql, /p.event_id = 'emergex-2026'/);
 });
+
+test("sexual violence and abuse names are rejected without banning innocent substrings", () => {
+  for (const [name, initial] of [
+    ["rape", "R"],
+    ["RAPE", "R"],
+    ["r-a-p-e", "A"],
+    ["r á p e", "A"],
+    ["ＲＡＰＥ", "A"],
+    ["rap", "E"],
+    ["rapist", "A"],
+    ["raping", "A"],
+    ["sexual assault", "A"],
+    ["child molester", "A"],
+    ["pedophile", "A"],
+  ]) {
+    assert.equal(isInappropriateName(name, initial), true, name);
+    assert.equal(parseRegistration(form(name, initial)), null, name);
+  }
+  for (const name of ["Draper", "Raphaël", "Rafael", "Grace", "Ralph"]) {
+    assert.equal(isInappropriateName(name, "R"), false, name);
+    assert.ok(parseRegistration(form(name, "R")), name);
+  }
+});
+
+test("explicit anatomy and sexual slang are rejected without substring bans", () => {
+  for (const [name, initial] of [
+    ["penis", "A"],
+    ["vagina", "A"],
+    ["PENIS", "A"],
+    ["V-a-g-i-n-a", "A"],
+    ["p é n i s", "A"],
+    ["peni", "S"],
+    ["vagin", "A"],
+    ["testicles", "A"],
+    ["vulva", "A"],
+    ["blow job", "A"],
+    ["dildo", "A"],
+    ["pussy", "A"],
+  ]) {
+    assert.equal(isInappropriateName(name, initial), true, name);
+    assert.equal(parseRegistration(form(name, initial)), null, name);
+  }
+  for (const name of ["Penelope", "Virginia", "Regina", "Dick", "Draper", "Raphaël"]) {
+    assert.equal(isInappropriateName(name, "R"), false, name);
+    assert.ok(parseRegistration(form(name, "R")), name);
+  }
+});

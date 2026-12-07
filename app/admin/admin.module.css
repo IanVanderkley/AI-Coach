@@ -18,3 +18,17 @@
   width: fit-content;
   text-decoration: underline;
 }
+
+.panel a.eventButton {
+  display: inline-flex;
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  background: #b62634;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.panel a.eventButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
