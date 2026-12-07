@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isReplayFocusCell } from "@/lib/coach/replay-focus";
 import { plainLessonTitle } from "@/lib/coach/plain-language";
+import { sameTeachingProof } from "@/lib/coach/review-display";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ChevronLeft,
@@ -414,6 +415,9 @@ export function VerifiedReplayPanel({
       ? inspection.index
       : chosen;
   const squareAnalysis = squareContext ? explainSquare(squareContext, inspected) : null;
+  // Only suppress the second rendering when the exact proof is already visible above.
+  const sharedProof =
+    showProofs && !opening && sameTeachingProof(squareAnalysis?.explanation, explanation);
   const advancedBoard = opening ? current.after : current.before;
   const advancedResult =
     advanced &&
@@ -780,6 +784,7 @@ export function VerifiedReplayPanel({
               columns={game.columns}
               opening={opening}
               technical={proofOptions.technical}
+              expandProof={sharedProof && proofOptions.expanded}
             />
           )}
           {showProofs && squareAnalysis?.classification === "unresolved" && (
@@ -812,14 +817,19 @@ export function VerifiedReplayPanel({
               <p>{explanation.nextStep}</p>
             </div>
           )}
-          {!opening && (
-            <TeachingProof
-              key={`${current.actionNumber}-${detail}`}
-              explanation={explanation}
-              expanded={proofOptions.expanded}
-              technical={proofOptions.technical}
-            />
-          )}
+          {!opening &&
+            (sharedProof ? (
+              <p className="verified-note coach-shared-proof-note">
+                The full proof for this move is in Square analysis above.
+              </p>
+            ) : (
+              <TeachingProof
+                key={`${current.actionNumber}-${detail}`}
+                explanation={explanation}
+                expanded={proofOptions.expanded}
+                technical={proofOptions.technical}
+              />
+            ))}
         </div>
       </div>
     </section>

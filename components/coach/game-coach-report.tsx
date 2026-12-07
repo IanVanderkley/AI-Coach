@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { CoachReportView } from "@/components/coach/coach-report-view";
 import { practiceReviewMoveHref } from "@/lib/coach/plain-language";
+import { practiceDisplayMove } from "@/lib/coach/review-display";
 import { analyzeGameplay, toRuleReport } from "@/lib/coach/analyze";
 import { shapeReportForPreferences } from "@/lib/coach/preferences";
 import type { CoachResult, GameplaySession } from "@/lib/coach/types";
@@ -141,6 +142,11 @@ export function GameCoachReport({
           <CoachReportView
             report={result.report}
             fallbackReason={result.fallbackReason}
+            displayReviewMove={
+              hasMoveCheckpoints(session)
+                ? (raw) => practiceDisplayMove(session.moves, raw)
+                : undefined
+            }
             reviewMoveHref={
               hasMoveCheckpoints(session)
                 ? (moveNumber) =>

@@ -49,10 +49,12 @@ export function CoachReportView({
   report,
   fallbackReason,
   reviewMoveHref,
+  displayReviewMove,
 }: {
   report: CoachReport;
   fallbackReason: string | null;
   reviewMoveHref?: (moveNumber: number) => string | null;
+  displayReviewMove?: (moveNumber: number) => number;
 }) {
   const items = metricItems(report);
   // Older deployments may not send mistake explanations yet; never crash the
@@ -61,6 +63,8 @@ export function CoachReportView({
   // Keep stored reports and provider text unchanged. Simplify known rule-coach copy only.
   const copy = (value: string) =>
     report.source === "rules" ? plainCoachingText(value) : value;
+  const displayedMove = (raw: number) =>
+    report.source === "rules" && displayReviewMove ? displayReviewMove(raw) : raw;
   function reviewLink(moveNumber: number, text: string) {
     const href = report.source === "rules" ? reviewMoveHref?.(moveNumber) : null;
     return href ? (
@@ -130,7 +134,7 @@ export function CoachReportView({
       {report.keyMoment ? (
         <div className="coach-keymoment">
           <span className="subtle-label">
-            Key moment · move {report.keyMoment.moveNumber}
+            Key moment · move {displayedMove(report.keyMoment.moveNumber)}
           </span>
           <p>
             {reviewLink(report.keyMoment.moveNumber, copy(report.keyMoment.description))}
@@ -187,7 +191,9 @@ export function CoachReportView({
                   key={`${mistake.moveNumber}-${mistake.row}-${mistake.col}-${index}`}
                 >
                   <div className="coach-mistake-head">
-                    <span className="coach-mistake-move">Move {mistake.moveNumber}</span>
+                    <span className="coach-mistake-move">
+                      Move {displayedMove(mistake.moveNumber)}
+                    </span>
                     <strong>
                       {report.source === "rules"
                         ? plainLessonTitle(mistake.title)

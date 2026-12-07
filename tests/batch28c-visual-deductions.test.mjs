@@ -145,6 +145,9 @@ test("panel preserves real glyphs, synchronized local step marks, accessible con
   assert.match(ui, /guided=\{\{ phase, bounds: lesson\.bounds \}\}/);
   assert.match(ui, /aria-live="polite"/);
   assert.match(ui, /Restart lesson/);
-  assert.match(ui, /TeachingProof explanation=\{explanation\} expanded=\{false\}/);
+  assert.match(
+    ui,
+    /TeachingProof\s+explanation=\{explanation\}\s+expanded=\{expandProof\}/,
+  );
   assert.doesNotMatch(ui, /current\.after|game\.mines|hiddenMines/);
 });

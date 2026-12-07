@@ -542,7 +542,7 @@
   max-width: 100%;
 }
 #coach-replay-workspace .coach-visual-deduction .coach-square-local-grid {
-  margin-inline: 0;
+  margin-inline: auto;
 }
 
 /* Batch 28D.5: scoped, on-demand advanced post-game inspection. */
@@ -607,4 +607,107 @@
   font: 700 8px/1 sans-serif;
   color: #fff;
   pointer-events: none;
+}
+
+/* Batch 29E: native disclosure indicators, including the proof's technical details. */
+.coaching-page
+  details:is(
+    .coach-proof-steps,
+    .coach-proof-technical,
+    .coach-board-text,
+    .coach-review-disclosure,
+    .coach-learning-disclosure,
+    .coach-learning-findings,
+    .evidence-focus-tools
+  )
+  > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.coaching-page
+  details:is(
+    .coach-proof-steps,
+    .coach-proof-technical,
+    .coach-board-text,
+    .coach-review-disclosure,
+    .coach-learning-disclosure,
+    .coach-learning-findings,
+    .evidence-focus-tools
+  )
+  > summary::-webkit-details-marker {
+  display: none;
+}
+.coaching-page
+  details:is(
+    .coach-proof-steps,
+    .coach-proof-technical,
+    .coach-board-text,
+    .coach-review-disclosure,
+    .coach-learning-disclosure,
+    .coach-learning-findings,
+    .evidence-focus-tools
+  )
+  > summary::marker {
+  content: "";
+}
+.coaching-page
+  details:is(
+    .coach-proof-steps,
+    .coach-proof-technical,
+    .coach-board-text,
+    .coach-review-disclosure,
+    .coach-learning-disclosure,
+    .coach-learning-findings,
+    .evidence-focus-tools
+  )
+  > summary::after {
+  content: "";
+  display: block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.coaching-page
+  details[open]:is(
+    .coach-proof-steps,
+    .coach-proof-technical,
+    .coach-board-text,
+    .coach-review-disclosure,
+    .coach-learning-disclosure,
+    .coach-learning-findings,
+    .evidence-focus-tools
+  )
+  > summary::after {
+  transform: rotate(225deg);
+}
+.coaching-page
+  details:is(
+    .coach-proof-steps,
+    .coach-proof-technical,
+    .coach-board-text,
+    .coach-review-disclosure,
+    .coach-learning-disclosure,
+    .coach-learning-findings,
+    .evidence-focus-tools
+  )
+  > summary:focus-visible {
+  outline: 2px solid #ff909e;
+  outline-offset: 3px;
+}
+#coach-replay-workspace .coach-square-local-key,
+#coach-replay-workspace .coach-visual-deduction .coach-visual-key {
+  justify-content: center;
+}
+#coach-replay-workspace .coach-shared-proof-note {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }

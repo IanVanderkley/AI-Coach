@@ -13,7 +13,7 @@ import {
 
 import { buildPreparedTeachingReview } from "@/lib/coach/teaching-review";
 import { explanationLabel } from "@/lib/coach/review-presentation";
-import { plainLessonTitle } from "@/lib/coach/plain-language";
+import { plainCoachingText, plainLessonTitle } from "@/lib/coach/plain-language";
 import { VerifiedFollowUp, followUpGameKey } from "@/components/coach/verified-follow-up";
 import type { PracticeSession } from "@/lib/practice/history";
 import type { PracticeAnalysis } from "@/lib/coach/practice-analysis";
@@ -161,7 +161,7 @@ export function EvidenceCoachPanel({
         <span className="subtle-label">{coachingLead(focused, preferences)}</span>
         {focused && (
           <>
-            <h4>{focused.category}</h4>
+            <h4>{plainLessonTitle(focused.category)}</h4>
             <p>{explanations?.get(focused.id)?.nextStep || focused.nextTime}</p>
             <button
               type="button"
@@ -172,7 +172,7 @@ export function EvidenceCoachPanel({
             </button>
           </>
         )}
-        <p>{practicePrompt(preferences)}</p>
+        <p>{plainCoachingText(practicePrompt(preferences))}</p>
         <div className="coach-preference-summary">
           {preferences ? (
             <>

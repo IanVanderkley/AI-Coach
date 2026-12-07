@@ -154,6 +154,9 @@ test("local crop uses the explanation snapshot and keeps the original full proof
   assert.match(ui, /const \{ board, columns \} = analysis\.explanation/);
   assert.match(ui, /replayCellGlyph\(cell\)/);
   assert.match(ui, /Outside this crop/);
-  assert.match(ui, /expanded=\{false\} technical=\{technical\}/);
+  assert.match(
+    ui,
+    /expandProof\s*=\s*false[\s\S]*?<TeachingProof\s+explanation=\{explanation\}\s+expanded=\{expandProof\}\s+technical=\{technical\}/,
+  );
   assert.doesNotMatch(ui, /current\.after|game\.mines|hiddenMines/);
 });

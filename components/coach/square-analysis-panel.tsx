@@ -246,12 +246,14 @@ export function SquareAnalysisPanel({
   columns,
   opening,
   technical,
+  expandProof = false,
 }: {
   analysis: SquareAnalysis;
   index: number;
   columns: number;
   opening: boolean;
   technical: boolean;
+  expandProof?: boolean;
 }) {
   const { classification, flagNote, explanation } = analysis;
   const coach = describeSquareCoach(analysis, index);
@@ -302,7 +304,11 @@ export function SquareAnalysisPanel({
         )}
       </div>
       {explanation.steps.length > 0 && (
-        <TeachingProof explanation={explanation} expanded={false} technical={technical} />
+        <TeachingProof
+          explanation={explanation}
+          expanded={expandProof}
+          technical={technical}
+        />
       )}
     </section>
   );
