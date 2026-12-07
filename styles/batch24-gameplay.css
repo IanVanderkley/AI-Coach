@@ -296,3 +296,85 @@
     display: none;
   }
 }
+
+/* Batch 29D.1: optional coordinates stay inside the existing scrolling board. */
+.practice-coordinates-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  min-height: 28px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+.practice-coordinates-toggle input,
+.replay-focus-toggle input {
+  accent-color: #e83b45;
+}
+.practice-page .play-layout .minesweeper-board[data-coordinates="true"] {
+  width: max(
+    calc(var(--board-min-width) + 26px),
+    min(100%, calc(var(--board-columns) * 37px + 24px))
+  );
+  grid-template-columns: 22px repeat(var(--board-columns), minmax(32px, 1fr));
+  grid-template-rows: 20px;
+}
+.practice-board-coordinate {
+  align-self: center;
+  justify-self: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+@media (min-width: 1051px) {
+  .practice-page .play-layout .minesweeper-board[data-coordinates="true"] {
+    width: max(
+      calc(var(--board-columns) * 26px + 32px),
+      min(100%, calc(var(--board-columns) * (var(--fit-cell) + 2px) + 32px))
+    );
+    grid-template-columns: 22px repeat(var(--board-columns), minmax(24px, 1fr));
+  }
+}
+.practice-page .board-area:has([data-coordinates="true"]) .board-scroll-hint {
+  display: block;
+}
+
+/* Shared completed-game replay only. No changes to live board styles. */
+.verified-board .verified-cell.verified-focus-dimmed {
+  opacity: 0.45;
+}
+.verified-board .verified-cell.verified-focus-dimmed:hover,
+.verified-board .verified-cell.verified-focus-dimmed:focus-visible {
+  opacity: 1;
+}
+.replay-focus-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.coach-lesson-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.coach-lesson-link:hover {
+  color: #f1b5bb;
+}
+.coach-lesson-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}

@@ -13,6 +13,7 @@ import {
 
 import { buildPreparedTeachingReview } from "@/lib/coach/teaching-review";
 import { explanationLabel } from "@/lib/coach/review-presentation";
+import { plainLessonTitle } from "@/lib/coach/plain-language";
 import { VerifiedFollowUp, followUpGameKey } from "@/components/coach/verified-follow-up";
 import type { PracticeSession } from "@/lib/practice/history";
 import type { PracticeAnalysis } from "@/lib/coach/practice-analysis";
@@ -276,7 +277,15 @@ export function EvidenceCoachPanel({
                     : ""}
                 </span>
               </div>
-              <h4>{moment.category}</h4>
+              <h4>
+                <button
+                  type="button"
+                  className="coach-lesson-link"
+                  onClick={() => onReviewMove(moment.moveNumber)}
+                >
+                  {plainLessonTitle(moment.category)}
+                </button>
+              </h4>
               {detail === "brief" ? null : (
                 <p>
                   <strong>What happened:</strong>{" "}

@@ -78,7 +78,15 @@ export function ReviewOverview({
           <CheckCircle2 size={19} aria-hidden="true" />
           <div>
             <strong>What went well</strong>
-            <p>{plainLessonTitle(strength.category)}</p>
+            <p>
+              <button
+                type="button"
+                className="coach-lesson-link"
+                onClick={() => onReviewMove(strength.moveNumber)}
+              >
+                {plainLessonTitle(strength.category)} — {strength.location}
+              </button>
+            </p>
           </div>
         </div>
       )}
@@ -91,13 +99,21 @@ export function ReviewOverview({
         <div className="coach-review-lesson-copy">
           <strong>Suggested lesson</strong>
           <p>
-            {focus
-              ? plainLessonTitle(focus.category)
-              : review.mistakes
-                ? "See which numbers could have helped you avoid your mistakes."
-                : review.good
-                  ? "Review how the numbers supported your moves."
-                  : "The coach could not judge enough moves to give a score. You can still replay the game."}
+            {focus ? (
+              <button
+                type="button"
+                className="coach-lesson-link"
+                onClick={() => onReviewMove(focus.moveNumber)}
+              >
+                {plainLessonTitle(focus.category)} — {focus.location}
+              </button>
+            ) : review.mistakes ? (
+              "See which numbers could have helped you avoid your mistakes."
+            ) : review.good ? (
+              "Review how the numbers supported your moves."
+            ) : (
+              "The coach could not judge enough moves to give a score. You can still replay the game."
+            )}
           </p>
         </div>
         <div className="coach-review-actions">

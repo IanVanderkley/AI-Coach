@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isReplayFocusCell } from "@/lib/coach/replay-focus";
+import { plainLessonTitle } from "@/lib/coach/plain-language";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ChevronLeft,
@@ -54,6 +56,7 @@ type BoardViewProps = {
   inspectedIndex: number;
   onInspect: (index: number) => void;
   showNearbyClues: boolean;
+  focusArea: boolean;
   title: string;
   safeProofs: readonly Proof[];
   mineProofs: readonly Proof[];
@@ -70,6 +73,7 @@ function BoardView({
   inspectedIndex,
   onInspect,
   showNearbyClues,
+  focusArea,
   title,
   safeProofs,
   mineProofs,
@@ -80,6 +84,22 @@ function BoardView({
   tooltips,
 }: BoardViewProps) {
   const [textOpen, setTextOpen] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!focusArea) return;
+    const viewport = scrollRef.current;
+    const square = viewport?.querySelector<HTMLButtonElement>(
+      `[data-replay-index="${inspectedIndex}"]`,
+    );
+    if (!viewport || !square || viewport.clientWidth === 0) return;
+    const bounds = viewport.getBoundingClientRect();
+    const target = square.getBoundingClientRect();
+    // Scroll this board only; do not jump the page or steal keyboard focus.
+    if (target.left < bounds.left || target.right > bounds.right) {
+      viewport.scrollLeft +=
+        (target.left + target.right - bounds.left - bounds.right) / 2;
+    }
+  }, [focusArea, inspectedIndex, columns, title]);
   const safe = new Set(safeProofs.map((p) => p.index));
   const mines = new Set(mineProofs.map((p) => p.index));
   const sources = new Set(clues);
@@ -98,6 +118,7 @@ function BoardView({
       <h4>{title}</h4>
       <div
         className="verified-board-scroll"
+        ref={scrollRef}
         tabIndex={0}
         role="region"
         aria-label={`${title}, scrollable board`}
@@ -143,6 +164,21 @@ function BoardView({
                   className={[
                     "verified-cell",
                     "verified-interactive-cell",
+                    focusArea &&
+                    !isReplayFocusCell(
+                      index,
+                      inspectedIndex,
+                      columns,
+                      cells.length,
+                      [
+                        selectedIndex,
+                        ...(recommendation == null ? [] : [recommendation]),
+                      ],
+                      sources,
+                      taught,
+                    )
+                      ? "verified-focus-dimmed"
+                      : "",
                     inspected ? "verified-inspected" : "",
                     nearby.has(index) ? "verified-nearby-clue" : "",
                     cell.revealed ? "verified-revealed" : "verified-covered",
@@ -285,6 +321,7 @@ export function VerifiedReplayPanel({
   const [viewOverride, setBoardMode] = useState<ReplayView | null>(null);
   const boardMode = viewOverride ?? preferredView;
   const [showProofs, setShowProofs] = useState(true);
+  const [focusArea, setFocusArea] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [advanced, setAdvanced] = useState<{
     game: PracticeSession;
@@ -303,6 +340,7 @@ export function VerifiedReplayPanel({
     setPlaying(false);
     setBoardMode(null);
     setShowProofs(true);
+    setFocusArea(false);
   }, [game]);
   useEffect(() => {
     if (
@@ -312,6 +350,8 @@ export function VerifiedReplayPanel({
       focusMoveNumber <= start + frames.length
     ) {
       setCursor(focusMoveNumber - start - 1);
+      setInspection(null);
+      setFocusArea(true);
       setPlaying(false);
     }
   }, [focusMoveNumber, focusRequestId, start, frames.length]);
@@ -429,10 +469,14 @@ export function VerifiedReplayPanel({
                 type="button"
                 className={`verified-moment${index === selectedIndex ? " active" : ""}`}
                 data-kind={frame.decision}
-                onClick={() => goTo(index)}
+                onClick={() => {
+                  goTo(index);
+                  setInspection(null);
+                  setFocusArea(true);
+                }}
                 aria-pressed={index === selectedIndex}
               >
-                Move {index} · {category}
+                Move {index} · {plainLessonTitle(category)}
               </button>
             ))}
           </div>
@@ -537,6 +581,7 @@ export function VerifiedReplayPanel({
                 return;
               }
               if (position >= last) setCursor(0);
+              setFocusArea(false);
               setPlaying(true);
             }}
           >
@@ -631,6 +676,23 @@ export function VerifiedReplayPanel({
                 Choose any square or use the arrow keys. Nearby clues are context, not
                 proof.
               </p>
+              <label className="replay-focus-toggle">
+                <input
+                  type="checkbox"
+                  checked={focusArea}
+                  onChange={(event) => {
+                    setFocusArea(event.target.checked);
+                    if (event.target.checked) setPlaying(false);
+                  }}
+                />
+                Focus on this area
+              </label>
+              {focusArea && (
+                <p>
+                  The nearby 5 × 5 area and any supporting clues stay bright. Other
+                  squares are dimmed, not hidden.
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -655,6 +717,7 @@ export function VerifiedReplayPanel({
                 inspectedIndex={inspected}
                 onInspect={inspectSquare}
                 showNearbyClues={showProofs}
+                focusArea={focusArea}
                 safeProofs={showProofs ? current.deductions.safe : []}
                 mineProofs={showProofs ? current.deductions.mines : []}
                 recommendation={showProofs ? recommendation : null}
@@ -673,6 +736,7 @@ export function VerifiedReplayPanel({
                 inspectedIndex={inspected}
                 onInspect={inspectSquare}
                 showNearbyClues={showProofs}
+                focusArea={focusArea}
                 safeProofs={[]}
                 mineProofs={[]}
                 decision={decision}

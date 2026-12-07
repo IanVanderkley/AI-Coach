@@ -212,6 +212,30 @@ export function MinesweeperBoard({
   }
   const [board, setBoard] = useState<GameCell[][]>(() => emptyBoard(rows, columns));
   const [status, setStatus] = useState<GameStatus>("ready");
+  const [coordinatesEnabled, setCoordinatesEnabled] = useState(false);
+  const showCoordinates = !isCompetition && coordinatesEnabled;
+  useEffect(() => {
+    if (isCompetition) return;
+    try {
+      setCoordinatesEnabled(
+        window.localStorage.getItem("ai-coach.practice-coordinates.v1") === "on",
+      );
+    } catch {
+      // Coordinates are optional even when browser storage is unavailable.
+    }
+  }, [isCompetition]);
+  function changeCoordinates(enabled: boolean) {
+    if (isCompetition) return;
+    setCoordinatesEnabled(enabled);
+    try {
+      window.localStorage.setItem(
+        "ai-coach.practice-coordinates.v1",
+        enabled ? "on" : "off",
+      );
+    } catch {
+      // Preserve the choice for the mounted board.
+    }
+  }
   const [firstClick, setFirstClick] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [competitionElapsedMs, setCompetitionElapsedMs] = useState(0);
@@ -910,6 +934,16 @@ export function MinesweeperBoard({
       )}
 
       <div className="board-area">
+        {!isCompetition && (
+          <label className="practice-coordinates-toggle">
+            <input
+              type="checkbox"
+              checked={showCoordinates}
+              onChange={(event) => changeCoordinates(event.target.checked)}
+            />
+            Show row and column numbers
+          </label>
+        )}
         {paused && !gameOver && (
           <div className="practice-board-paused" role="status">
             <Pause size={27} aria-hidden="true" />
@@ -926,6 +960,7 @@ export function MinesweeperBoard({
         <div className="practice-board-scroll" data-paused={paused && !gameOver}>
           <div
             className="minesweeper-board"
+            data-coordinates={showCoordinates ? "true" : undefined}
             style={boardStyle}
             role="grid"
             aria-label={`${settings.label}: ${rows} by ${columns}, ${mines} mines`}
@@ -965,6 +1000,11 @@ export function MinesweeperBoard({
                     }}
                     type="button"
                     className={classes}
+                    style={
+                      showCoordinates
+                        ? { gridRow: row + 2, gridColumn: col + 2 }
+                        : undefined
+                    }
                     data-practice-review-kind={reviewKind ?? undefined}
                     role="gridcell"
                     aria-rowindex={row + 1}
@@ -1034,6 +1074,30 @@ export function MinesweeperBoard({
                   </button>
                 );
               }),
+            )}
+            {showCoordinates && (
+              <>
+                {Array.from({ length: columns }, (_, col) => (
+                  <span
+                    key={`coordinate-col-${col}`}
+                    className="practice-board-coordinate"
+                    aria-hidden="true"
+                    style={{ gridRow: 1, gridColumn: col + 2 }}
+                  >
+                    {col + 1}
+                  </span>
+                ))}
+                {Array.from({ length: rows }, (_, row) => (
+                  <span
+                    key={`coordinate-row-${row}`}
+                    className="practice-board-coordinate"
+                    aria-hidden="true"
+                    style={{ gridRow: row + 2, gridColumn: 1 }}
+                  >
+                    {row + 1}
+                  </span>
+                ))}
+              </>
             )}
           </div>
         </div>
