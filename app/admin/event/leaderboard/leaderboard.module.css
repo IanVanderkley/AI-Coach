@@ -1,0 +1,139 @@
+.display {
+  min-height: 100vh;
+  width: 100%;
+  padding: clamp(1rem, 3vw, 3rem) max(1rem, calc((100% - 76rem) / 2));
+  background: #101010;
+  color: #f5f5f5;
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+.display:fullscreen {
+  overflow: auto;
+}
+.header {
+  text-align: center;
+}
+.header h1 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  margin: 0.4rem 0;
+  line-height: 1;
+}
+.header h1 span,
+.brand {
+  color: #ed5962;
+}
+.brand {
+  letter-spacing: 0.13em;
+  font-weight: 700;
+}
+.status,
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.status {
+  color: #c5c5c5;
+  font-size: 1rem;
+}
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  align-items: stretch;
+}
+.podiumCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: #191919;
+  border: 1px solid #555;
+  border-radius: 0.75rem;
+  padding: 1rem 0.6rem;
+  text-align: center;
+}
+.podiumCard[data-rank="1"] {
+  border-color: #e7bb58;
+  color: #f4ce79;
+}
+.podiumCard[data-rank="2"] {
+  border-color: #b7bdc6;
+  color: #d9dce0;
+}
+.podiumCard[data-rank="3"] {
+  border-color: #ba835d;
+  color: #e9ad86;
+}
+.podiumCard strong {
+  font-size: clamp(1rem, 3vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+}
+.rank {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.name {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.table {
+  display: grid;
+  border: 1px solid #383838;
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+.tableRow,
+.tableHeader {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) minmax(7rem, auto);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+}
+.tableRow {
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  border-top: 1px solid #303030;
+  background: #171717;
+  font-variant-numeric: tabular-nums;
+}
+.tableHeader {
+  color: #bbb;
+  background: #222;
+}
+.tableRow > :last-child,
+.tableHeader > :last-child {
+  text-align: right;
+}
+.note,
+.empty {
+  text-align: center;
+  color: #c5c5c5;
+}
+.empty {
+  padding: 3rem 1rem;
+  font-size: 1.4rem;
+}
+.controls {
+  font-size: 0.9rem;
+}
+.controls button,
+.controls a {
+  background: #272727;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 0.4rem;
+  padding: 0.6rem 1rem;
+}
+@media (max-width: 480px) {
+  .tableRow,
+  .tableHeader {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    padding: 0.6rem;
+    gap: 0.4rem;
+  }
+}

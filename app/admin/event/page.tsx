@@ -81,6 +81,9 @@ export default async function EventPage({
           <>
             <section className={styles.panel}>
               <h2>Fastest Clear Challenge</h2>
+              <Link href="/admin/event/leaderboard" prefetch={false}>
+                Open live competition leaderboard
+              </Link>
               <p>
                 Beginner · 9 × 9 · 10 mines · {data.event.attempt_limit} attempts per
                 participant
