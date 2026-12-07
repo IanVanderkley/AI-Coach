@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { usernameContentProblem } from "@/lib/account/username-moderation";
 import { readSignInNotice } from "@/lib/account/auth-link-feedback";
@@ -11,17 +11,22 @@ import {
   validUsername,
   passwordProblem,
   confirmationMessage,
+  registrationNextStep,
 } from "@/lib/account/validation";
 export function SignInForm() {
   const router = useRouter();
-  const [mode, setMode] = useState<"sign-in" | "create" | "recover" | "resend">(
-    "sign-in",
-  );
+  const [mode, setMode] = useState<
+    "sign-in" | "create" | "recover" | "resend" | "check-email"
+  >("sign-in");
   const [email, setEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const verificationHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (mode === "check-email") verificationHeading.current?.focus();
+  }, [mode]);
   useEffect(() => {
     const notice = readSignInNotice(new URLSearchParams(window.location.search));
     if (notice) {
@@ -38,7 +43,7 @@ export function SignInForm() {
   }
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || mode === "check-email") return;
     const form = new FormData(event.currentTarget);
     const address = email.trim();
     const password = String(form.get("password") ?? "");
@@ -105,20 +110,17 @@ export function SignInForm() {
           password,
           options: { data: { username }, emailRedirectTo: callback + "?kind=signup" },
         });
-        if (error) {
-          setMessage(
-            error.code === "user_already_exists" || error.code === "email_exists"
-              ? confirmationMessage("signup")
-              : authError(error),
-          );
-          setIsError(
-            error.code !== "user_already_exists" && error.code !== "email_exists",
-          );
+        const next = registrationNextStep(Boolean(data.session), error);
+        if (next === "error") {
+          setMessage(authError(error));
+          setIsError(true);
           return;
         }
-        if (!data.session) {
-          setMessage(confirmationMessage("signup"));
-          setMode("sign-in");
+        if (next === "check-email") {
+          // Do not distinguish an existing address from a pending confirmation.
+          // Keep the entered address in component state, not in a URL or storage.
+          setEmail(address);
+          switchMode("check-email");
           return;
         }
       } else {
@@ -140,6 +142,60 @@ export function SignInForm() {
     } finally {
       setLoading(false);
     }
+  }
+  if (mode === "check-email") {
+    return (
+      <section
+        className="auth-card auth-verification"
+        aria-labelledby="verification-heading"
+      >
+        <div className="auth-card-content">
+          <span className="auth-verification-icon" aria-hidden="true">
+            <MailCheck size={30} />
+          </span>
+          <p className="eyebrow">ONE MORE STEP</p>
+          <h1 id="verification-heading" ref={verificationHeading} tabIndex={-1}>
+            Check your email.
+          </h1>
+          <p className="auth-intro">{confirmationMessage("signup")}</p>
+          <p className="auth-verification-address">{email}</p>
+          <ol className="auth-verification-steps">
+            <li>Open the verification link in your inbox or spam folder.</li>
+            <li>Use the same browser where you registered, if possible.</li>
+            <li>
+              After verification, continue to your profile. If needed, sign in again.
+            </li>
+          </ol>
+          <div className="auth-verification-actions">
+            <button
+              className="auth-submit"
+              type="button"
+              disabled={loading}
+              onClick={() => switchMode("resend")}
+            >
+              Request another verification email
+            </button>
+            <button
+              className="text-button"
+              type="button"
+              disabled={loading}
+              onClick={() => switchMode("sign-in")}
+            >
+              Back to sign in
+            </button>
+            <button
+              className="text-button"
+              type="button"
+              disabled={loading}
+              onClick={() => switchMode("create")}
+            >
+              Use a different email address
+            </button>
+          </div>
+          <p className="auth-footnote">Email verification helps protect your account.</p>
+        </div>
+      </section>
+    );
   }
   const emailOnly = mode === "recover" || mode === "resend";
   return (

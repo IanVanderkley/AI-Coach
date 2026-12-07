@@ -269,3 +269,57 @@
     flex-direction: column;
   }
 }
+
+/* Registration confirmation is a separate view, not a sign-in error. */
+.auth-verification .auth-verification-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 20px;
+  border: 1px solid #3d3d3d;
+  border-radius: 50%;
+  background: #242424;
+  color: #f5f5f5;
+}
+
+.auth-verification-address {
+  margin: -10px 0 20px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: 14px;
+}
+
+.auth-verification-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding-left: 20px;
+  list-style: decimal;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.auth-verification-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-verification-actions .auth-submit {
+  padding: 8px 12px;
+}
+
+.auth-verification-actions .text-button {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.auth-verification-actions button:focus-visible,
+.auth-verification h1:focus-visible {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 3px;
+}

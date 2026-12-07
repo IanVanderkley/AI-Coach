@@ -52,3 +52,17 @@ export function confirmationMessage(kind: "signup" | "recovery") {
     ? "If this address can be registered, check your inbox for a confirmation email. If you already have an account, sign in or reset your password."
     : "If an account exists for that email, a password reset link will be sent. Check your inbox and spam folder.";
 }
+
+// This decides presentation only; a session must still come from Supabase.
+// Existing-email responses and pending registrations share the same next step.
+export function registrationNextStep(
+  hasSession: boolean,
+  error: { code?: string } | null,
+): "profile" | "check-email" | "error" {
+  if (error) {
+    return error.code === "user_already_exists" || error.code === "email_exists"
+      ? "check-email"
+      : "error";
+  }
+  return hasSession ? "profile" : "check-email";
+}
