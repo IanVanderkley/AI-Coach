@@ -152,6 +152,9 @@ export default async function EventPage({
             </section>
             <section className={styles.panel}>
               <h2>Participants ({data.count})</h2>
+              <Link href="/admin/event/participants" prefetch={false}>
+                Manage all participants
+              </Link>
               <p className={styles.hint}>
                 Most recent 30 registrations. Contact information is not loaded here.
               </p>
