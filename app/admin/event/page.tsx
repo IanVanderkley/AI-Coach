@@ -143,8 +143,8 @@ export default async function EventPage({
                 <p>Open registration to add participants.</p>
               )}
               <p className={styles.hint}>
-                Staff-operated registration only. Gameplay and the restricted booth
-                session are not available yet.
+                Staff-operated registration and supervised gameplay. Open a participant's
+                station when they are ready to compete.
               </p>
             </section>
             <section className={styles.panel}>
@@ -156,7 +156,10 @@ export default async function EventPage({
                 <ul className={styles.participants}>
                   {data.participants.map((p) => (
                     <li key={p.id}>
-                      {p.first_name} {p.last_initial}.
+                      {p.first_name} {p.last_initial}.{" "}
+                      <Link href={`/admin/event/play/${p.id}`} prefetch={false}>
+                        Open competition station
+                      </Link>
                     </li>
                   ))}
                 </ul>
