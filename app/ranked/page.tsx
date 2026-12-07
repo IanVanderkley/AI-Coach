@@ -14,6 +14,7 @@ import styles from "./ranked-layout.module.css";
 import { FeedbackNotice, type FeedbackTone } from "@/components/ui/feedback-notice";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useGameViewportScroll } from "@/components/play/use-game-viewport-scroll";
+import { useBoardCoordinates } from "@/lib/settings/board-coordinates";
 import type { CSSProperties } from "react";
 import {
   appendRankedIntent,
@@ -135,6 +136,7 @@ const RECOVERED_NOTICE: RankedNotice = {
 
 export default function RankedPage() {
   const [board, setBoard] = useState<RankedBoard | null>(null);
+  const { enabled: showCoordinates, update: changeCoordinates } = useBoardCoordinates();
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [submittingMove, setSubmittingMove] = useState(false);
@@ -914,9 +916,18 @@ export default function RankedPage() {
             </div>
 
             {/* Server-controlled Minesweeper board. */}
+            <label className="practice-coordinates-toggle">
+              <input
+                type="checkbox"
+                checked={showCoordinates}
+                onChange={(event) => changeCoordinates(event.target.checked)}
+              />
+              Show row and column numbers
+            </label>
             <div className="board-area">
               <div
                 className="minesweeper-board ranked-server-board"
+                data-coordinates={showCoordinates ? "true" : undefined}
                 onContextMenu={(event) => event.preventDefault()}
                 role="grid"
                 aria-label="Ranked Minesweeper board"
@@ -941,6 +952,7 @@ export default function RankedPage() {
                         review={board.review}
                         index={index}
                         flagged={isFlagged}
+                        showCoordinates={showCoordinates}
                       />
                     );
                   }
@@ -976,6 +988,13 @@ export default function RankedPage() {
                       type="button"
                       role="gridcell"
                       className={classes}
+                      style={
+                        showCoordinates
+                          ? { gridRow: row + 2, gridColumn: column + 2 }
+                          : undefined
+                      }
+                      aria-rowindex={row + 1}
+                      aria-colindex={column + 1}
                       aria-busy={isPending || isQueued}
                       onClick={() => {
                         // Clicking an opened number automatically attempts a chord.
@@ -1008,6 +1027,30 @@ export default function RankedPage() {
                     </button>
                   );
                 })}
+                {showCoordinates && (
+                  <>
+                    {Array.from({ length: board.columns }, (_, col) => (
+                      <span
+                        key={`coordinate-col-${col}`}
+                        className="practice-board-coordinate"
+                        aria-hidden="true"
+                        style={{ gridRow: 1, gridColumn: col + 2 }}
+                      >
+                        {col + 1}
+                      </span>
+                    ))}
+                    {Array.from({ length: board.rows }, (_, row) => (
+                      <span
+                        key={`coordinate-row-${row}`}
+                        className="practice-board-coordinate"
+                        aria-hidden="true"
+                        style={{ gridRow: row + 2, gridColumn: 1 }}
+                      >
+                        {row + 1}
+                      </span>
+                    ))}
+                  </>
+                )}
               </div>
             </div>
 

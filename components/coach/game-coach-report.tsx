@@ -4,6 +4,7 @@ import { Loader2, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { CoachReportView } from "@/components/coach/coach-report-view";
+import { practiceReviewMoveHref } from "@/lib/coach/plain-language";
 import { analyzeGameplay, toRuleReport } from "@/lib/coach/analyze";
 import { shapeReportForPreferences } from "@/lib/coach/preferences";
 import type { CoachResult, GameplaySession } from "@/lib/coach/types";
@@ -22,7 +23,30 @@ import type { CoachPreferences } from "@/lib/settings/types";
 // engine in the browser; a rejected request is shown as an error instead of
 // being disguised as a report.
 
-export function GameCoachReport({ session }: { session: GameplaySession }) {
+export function GameCoachReport({
+  session,
+  reviewId,
+  saveResult,
+}: {
+  session: GameplaySession;
+  reviewId: string | null;
+  saveResult: Promise<string | null>;
+}) {
+  const [saved, setSaved] = useState<{
+    promise: Promise<string | null>;
+    id: string;
+  } | null>(null);
+  useEffect(() => {
+    let current = true;
+    void saveResult
+      .then((id) => {
+        if (current && id) setSaved({ promise: saveResult, id });
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [saveResult]);
   const [result, setResult] = useState<CoachResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -117,6 +141,16 @@ export function GameCoachReport({ session }: { session: GameplaySession }) {
           <CoachReportView
             report={result.report}
             fallbackReason={result.fallbackReason}
+            reviewMoveHref={
+              hasMoveCheckpoints(session)
+                ? (moveNumber) =>
+                    practiceReviewMoveHref(
+                      reviewId,
+                      saved?.promise === saveResult ? saved.id : null,
+                      moveNumber,
+                    )
+                : undefined
+            }
           />
         </div>
       ) : null}

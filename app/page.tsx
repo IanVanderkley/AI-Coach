@@ -9,7 +9,6 @@ import { MinesweeperBoard } from "@/components/play/minesweeper-board";
 import { ModeSelector } from "@/components/play/mode-selector";
 import { Navbar } from "@/components/play/navbar";
 import { saveLastGame } from "@/lib/coach/last-game";
-import type { GameplaySession } from "@/lib/coach/types";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_SETTINGS } from "@/lib/game-settings";
 import type { Difficulty } from "@/lib/game-settings";
 import { createPracticeRepository } from "@/lib/practice/repository";
@@ -21,7 +20,11 @@ import {
 
 export default function Home() {
   const [difficulty, setDifficulty] = useState<Difficulty>(DEFAULT_DIFFICULTY);
-  const [lastGame, setLastGame] = useState<GameplaySession | null>(null);
+  const [lastGame, setLastGame] = useState<{
+    session: PracticeSession;
+    reviewId: string | null;
+    saveResult: Promise<string | null>;
+  } | null>(null);
   const [practiceSaveState, setPracticeSaveState] = useState<
     "idle" | "saving" | "account" | "local" | "error"
   >("idle");
@@ -42,11 +45,10 @@ export default function Home() {
   // Keep the report responsive while saving the same complete recording through
   // the repository; local storage is written before any Supabase request.
   const handleGameComplete = useCallback(
-    (session: PracticeSession) => {
-      setLastGame(session);
+    (session: PracticeSession, reviewId: string | null) => {
       saveLastGame(session);
       setPracticeSaveState("saving");
-      return practiceRepository
+      const saveResult = practiceRepository
         .save(session)
         .then(async (saved) => {
           const mode = await practiceRepository.getStorageMode();
@@ -61,6 +63,8 @@ export default function Home() {
           setPracticeSaveState("error");
           return null;
         });
+      setLastGame({ session, reviewId, saveResult });
+      return saveResult;
     },
     [practiceRepository],
   );
@@ -149,7 +153,13 @@ export default function Home() {
           </aside>
         </div>
 
-        {lastGame ? <GameCoachReport session={lastGame} /> : null}
+        {lastGame ? (
+          <GameCoachReport
+            session={lastGame.session}
+            reviewId={lastGame.reviewId}
+            saveResult={lastGame.saveResult}
+          />
+        ) : null}
         {lastGame && practiceSaveState !== "idle" ? (
           <p className="practice-save-status" role="status" aria-live="polite">
             {practiceSaveState === "saving" && "Saving Practice history…"}

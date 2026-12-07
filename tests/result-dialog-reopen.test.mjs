@@ -13,7 +13,10 @@ test("Practice dismissal preserves the completed summary and save promise; new g
     (b.match(/setResultsOpen\(false\);\s*setResultSummary\(null\)/g) ?? []).length,
     2,
   );
-  assert.equal((b.match(/onGameComplete\?\.\(session\)/g) ?? []).length, 1);
+  assert.equal(
+    (b.match(/onGameComplete\?\.\(session,\s*reviewId\s*\)/g) ?? []).length,
+    1,
+  );
   assert.match(b, /if \(reportedRef.current\) return;/);
 });
 test("Ranked completed board reopens its existing verified result without starting a match", () => {

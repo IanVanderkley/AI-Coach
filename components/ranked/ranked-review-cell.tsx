@@ -21,10 +21,12 @@ export function RankedReviewCell({
   review,
   index,
   flagged,
+  showCoordinates = false,
 }: {
   review: RankedBoardReview;
   index: number;
   flagged: boolean;
+  showCoordinates?: boolean;
 }) {
   const { kind, number } = reviewRankedCell(review, index, flagged);
   const row = Math.floor(index / review.columns) + 1;
@@ -47,6 +49,7 @@ export function RankedReviewCell({
       title={descriptions[kind]}
       className={`cell ranked-review-cell ${kind === "hit" ? "mine-exploded" : ""} ${kind === "opened" && number !== null ? numberClasses[number] : ""}`}
       data-review-kind={kind}
+      style={showCoordinates ? { gridRow: row + 1, gridColumn: column + 1 } : undefined}
     >
       {kind === "hit" ? (
         <TriggeredMineIcon />

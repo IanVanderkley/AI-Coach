@@ -15,6 +15,7 @@ import {
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGameViewportScroll } from "@/components/play/use-game-viewport-scroll";
+import { useBoardCoordinates } from "@/lib/settings/board-coordinates";
 
 import { visibleBoardHash } from "@/lib/coach/visible-board-hash";
 import { recordPracticeBest } from "@/lib/practice/personal-best";
@@ -52,7 +53,10 @@ type Position = [number, number];
 type MinesweeperBoardProps = {
   settings: DifficultySettings;
   /** Called once when a game ends, with everything the coach needs to replay it. */
-  onGameComplete?: (session: PracticeSession) => Promise<string | null>;
+  onGameComplete?: (
+    session: PracticeSession,
+    reviewId: string | null,
+  ) => Promise<string | null>;
   /** Called when a fresh game starts, so the previous report can be cleared. */
   onGameStart?: () => void;
   /** One supervised attempt per mount. The parent owns reservation and submission. */
@@ -212,30 +216,9 @@ export function MinesweeperBoard({
   }
   const [board, setBoard] = useState<GameCell[][]>(() => emptyBoard(rows, columns));
   const [status, setStatus] = useState<GameStatus>("ready");
-  const [coordinatesEnabled, setCoordinatesEnabled] = useState(false);
+  const { enabled: coordinatesEnabled, update: changeCoordinates } =
+    useBoardCoordinates(!isCompetition);
   const showCoordinates = !isCompetition && coordinatesEnabled;
-  useEffect(() => {
-    if (isCompetition) return;
-    try {
-      setCoordinatesEnabled(
-        window.localStorage.getItem("ai-coach.practice-coordinates.v1") === "on",
-      );
-    } catch {
-      // Coordinates are optional even when browser storage is unavailable.
-    }
-  }, [isCompetition]);
-  function changeCoordinates(enabled: boolean) {
-    if (isCompetition) return;
-    setCoordinatesEnabled(enabled);
-    try {
-      window.localStorage.setItem(
-        "ai-coach.practice-coordinates.v1",
-        enabled ? "on" : "off",
-      );
-    } catch {
-      // Preserve the choice for the mounted board.
-    }
-  }
   const [firstClick, setFirstClick] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [competitionElapsedMs, setCompetitionElapsedMs] = useState(0);
@@ -501,7 +484,7 @@ export function MinesweeperBoard({
     } catch {
       /* Storage unavailable */
     }
-    const xpSave = onGameComplete?.(session);
+    const xpSave = onGameComplete?.(session, reviewId);
     setResultsOpen(true);
     setResultSummary({
       xpSave,

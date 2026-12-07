@@ -80,3 +80,23 @@ export function practiceReviewHref(
     return `/coaching?source=practice&reviewId=${encodeURIComponent(reviewId)}`;
   return null;
 }
+
+/** Only explicit, valid raw recording move numbers become deep links. */
+export function practiceReviewMoveHref(
+  reviewId: string | null,
+  savedId: string | null,
+  moveNumber: number,
+): string | null {
+  const href = practiceReviewHref(reviewId, savedId);
+  if (!href || !Number.isSafeInteger(moveNumber) || moveNumber < 1) return null;
+  return `${href}&focusMove=${moveNumber}`;
+}
+
+/** A URL is only a selection request. openGame checks it against the verified replay. */
+export function parsePracticeFocusMove(params: URLSearchParams): number | null {
+  if (params.get("source") !== "practice") return null;
+  const values = params.getAll("focusMove");
+  if (values.length !== 1 || !/^[1-9]\d*$/.test(values[0])) return null;
+  const move = Number(values[0]);
+  return Number.isSafeInteger(move) ? move : null;
+}

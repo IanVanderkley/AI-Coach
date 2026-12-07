@@ -1,4 +1,5 @@
 import { AlertTriangle, Check, Sparkles, Target } from "lucide-react";
+import Link from "next/link";
 
 import type { CoachReport } from "@/lib/coach/types";
 import { plainCoachingText, plainLessonTitle } from "@/lib/coach/plain-language";
@@ -47,9 +48,11 @@ function metricItems(report: CoachReport) {
 export function CoachReportView({
   report,
   fallbackReason,
+  reviewMoveHref,
 }: {
   report: CoachReport;
   fallbackReason: string | null;
+  reviewMoveHref?: (moveNumber: number) => string | null;
 }) {
   const items = metricItems(report);
   // Older deployments may not send mistake explanations yet; never crash the
@@ -58,6 +61,16 @@ export function CoachReportView({
   // Keep stored reports and provider text unchanged. Simplify known rule-coach copy only.
   const copy = (value: string) =>
     report.source === "rules" ? plainCoachingText(value) : value;
+  function reviewLink(moveNumber: number, text: string) {
+    const href = report.source === "rules" ? reviewMoveHref?.(moveNumber) : null;
+    return href ? (
+      <Link className="coach-lesson-link" href={href} prefetch={false}>
+        {text}
+      </Link>
+    ) : (
+      text
+    );
+  }
 
   return (
     <article className="coach-report">
@@ -119,7 +132,9 @@ export function CoachReportView({
           <span className="subtle-label">
             Key moment · move {report.keyMoment.moveNumber}
           </span>
-          <p>{copy(report.keyMoment.description)}</p>
+          <p>
+            {reviewLink(report.keyMoment.moveNumber, copy(report.keyMoment.description))}
+          </p>
           {report.keyMoment.why ? (
             <p className="coach-keymoment-why">{copy(report.keyMoment.why)}</p>
           ) : null}
@@ -179,7 +194,7 @@ export function CoachReportView({
                         : mistake.title}
                     </strong>
                   </div>
-                  <p>{copy(mistake.why)}</p>
+                  <p>{reviewLink(mistake.moveNumber, copy(mistake.why))}</p>
                   <p className="coach-mistake-fix">
                     <span>Do this instead:</span> {copy(mistake.fix)}
                   </p>

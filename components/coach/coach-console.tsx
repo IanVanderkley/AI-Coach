@@ -35,6 +35,7 @@ import { prioritizeMoments } from "@/lib/coach/visual-coaching";
 import { analyzeGameplay, toRuleReport } from "@/lib/coach/analyze";
 import { loadLastGame } from "@/lib/coach/last-game";
 import { loadPracticeReviewHandoff } from "@/lib/practice/review-handoff";
+import { parsePracticeFocusMove } from "@/lib/coach/plain-language";
 import { shapeReportForPreferences } from "@/lib/coach/preferences";
 import { loadCoachPreferences } from "@/lib/settings/coach-preferences";
 import { createSettingsRepository } from "@/lib/settings/repository";
@@ -152,6 +153,7 @@ export function CoachConsole() {
     url.searchParams.delete("gameId");
     url.searchParams.delete("reviewId");
     url.searchParams.delete("matchId");
+    url.searchParams.delete("focusMove");
     if (["practice", "ranked"].includes(url.searchParams.get("source") ?? ""))
       url.searchParams.delete("source");
     if (url.href !== window.location.href)
@@ -210,6 +212,7 @@ export function CoachConsole() {
           analysis.reviewed.some((frame) => frame.actionNumber === focusMove)
         ) {
           setReplayFocus({ moveNumber: focusMove, request: 1 });
+          replayScrollRequested.current = true;
           setReplayExpanded(true);
         }
       } catch (reason) {
@@ -295,6 +298,7 @@ export function CoachConsole() {
     );
     const reviewId = params.get("reviewId");
     const gameId = params.get("gameId");
+    const focusMove = parsePracticeFocusMove(params);
     if (params.get("source") === "ranked") {
       const matchId = params.get("matchId");
       if (params.getAll("matchId").length === 1 && isRankedRecordingId(matchId))
@@ -308,13 +312,13 @@ export function CoachConsole() {
         /* Browser storage blocked. */
       }
       const handoff = loadPracticeReviewHandoff(storage, reviewId);
-      if (handoff) void openGame(`handoff-${reviewId}`, handoff);
+      if (handoff) void openGame(`handoff-${reviewId}`, handoff, focusMove ?? undefined);
       else
         setError(
           "This completed game's replay is unavailable in this tab. Choose a saved game below.",
         );
     } else if (gameId) {
-      void openGame(gameId);
+      void openGame(gameId, undefined, focusMove ?? undefined);
     }
     const initialRequest = request.current;
     // A plain visit only reads metadata; no replay, grade, or provider call.

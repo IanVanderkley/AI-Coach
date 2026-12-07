@@ -533,3 +533,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Coordinates are a presentation preference, not an input or server-state change. */
+.gameplayPage :global(.ranked-server-board[data-coordinates="true"]) {
+  grid-template-columns: 22px repeat(var(--board-columns), minmax(0, 1fr));
+  grid-template-rows: 20px;
+}
+@media (min-width: 761px) {
+  .gameplayPage :global(.ranked-server-board[data-coordinates="true"]) {
+    width: min(100%, calc(clamp(400px, calc(100svh - 360px), 600px) + 25px));
+  }
+}
+@media (max-width: 760px) {
+  .gameplayPage :global(.ranked-server-board[data-coordinates="true"]) {
+    width: max(100%, calc(var(--board-columns) * 34px + 30px));
+    max-width: none;
+    grid-template-columns: 22px repeat(var(--board-columns), minmax(32px, 1fr));
+  }
+}
