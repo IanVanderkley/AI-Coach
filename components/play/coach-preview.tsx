@@ -30,8 +30,9 @@ export function CoachPreview() {
           Learn from your moves.
         </h3>
         <p className="coach-intro">
-          Finish a Practice game and select <strong>Review This Game</strong>. You'll get
-          verified moves, an interactive replay, and a short takeaway. AI is optional.
+          Finish a Practice game and select <strong>Review This Game</strong> below the
+          board. See what you did well, learn from mistakes, and replay your moves. You
+          can use the built-in coach without AI.
         </p>
 
         <div
@@ -57,12 +58,13 @@ export function CoachPreview() {
           </div>
         </div>
         <p className="pattern-condition">
-          This deduction applies only when the three numbers are constrained by exactly
-          these three covered squares, with no other touching hidden mines.
+          When these three covered squares are the only places where the numbers can have
+          mines, the two outside squares must be mines and the middle square is safe. If
+          other covered squares touch the numbers, check those clues first.
         </p>
         <div className="next-step">
           <span className="subtle-label">After the game</span>
-          <p>Review the recorded evidence before deciding what to practice next.</p>
+          <p>See why a move worked or what you could do differently next time.</p>
         </div>
         <div className="coach-footer">
           <Link href="/profile" className="coach-guide-link">

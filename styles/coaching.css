@@ -662,3 +662,74 @@
 .coach-guide-link:hover {
   color: white;
 }
+
+/* Batch 29C: direct review entry, shown only on completed ordinary Practice boards. */
+.practice-review-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  max-width: 720px;
+  margin: 14px auto 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.practice-review-action-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.practice-review-action-copy > svg {
+  flex-shrink: 0;
+  color: #f1b5bb;
+}
+.practice-review-action-copy strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+.practice-review-action-copy p,
+.practice-review-action-fallback small {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.practice-review-action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 15px;
+  background: #b22234;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+.practice-review-action-link:hover {
+  background: #962032;
+  color: #fff;
+}
+.practice-review-action-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.practice-review-action-fallback {
+  display: grid;
+  gap: 5px;
+  max-width: 240px;
+}
+@media (max-width: 600px) {
+  .practice-review-action-link,
+  .practice-review-action-fallback {
+    width: 100%;
+    max-width: none;
+  }
+}

@@ -9,6 +9,7 @@ import type { ReviewScore } from "@/lib/coach/review-score";
 import type { ReportMoment } from "@/lib/coach/evidence-report";
 import type { CoachPreferences } from "@/lib/settings/types";
 import { reviewToneSummary } from "@/lib/coach/review-presentation";
+import { plainLessonTitle } from "@/lib/coach/plain-language";
 
 export function ReviewOverview({
   review,
@@ -77,7 +78,7 @@ export function ReviewOverview({
           <CheckCircle2 size={19} aria-hidden="true" />
           <div>
             <strong>What went well</strong>
-            <p>{strength.category}</p>
+            <p>{plainLessonTitle(strength.category)}</p>
           </div>
         </div>
       )}
@@ -91,12 +92,12 @@ export function ReviewOverview({
           <strong>Suggested lesson</strong>
           <p>
             {focus
-              ? focus.category
+              ? plainLessonTitle(focus.category)
               : review.mistakes
-                ? "Inspect the visible clues behind your mistakes."
+                ? "See which numbers could have helped you avoid your mistakes."
                 : review.good
-                  ? "Review the deductions that supported your decisions."
-                  : "There is not enough evidence to grade the decisions. You can still inspect the replay."}
+                  ? "Review how the numbers supported your moves."
+                  : "The coach could not judge enough moves to give a score. You can still replay the game."}
           </p>
         </div>
         <div className="coach-review-actions">

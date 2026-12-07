@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, Sparkles, Target } from "lucide-react";
 
 import type { CoachReport } from "@/lib/coach/types";
+import { plainCoachingText, plainLessonTitle } from "@/lib/coach/plain-language";
 
 // Renders a coaching report. Pure presentation: the report could come from the
 // rule engine or an AI provider, and this component does not care which.
@@ -54,6 +55,9 @@ export function CoachReportView({
   // Older deployments may not send mistake explanations yet; never crash the
   // whole report because one optional section is missing.
   const mistakes = report.mistakes ?? [];
+  // Keep stored reports and provider text unchanged. Simplify known rule-coach copy only.
+  const copy = (value: string) =>
+    report.source === "rules" ? plainCoachingText(value) : value;
 
   return (
     <article className="coach-report">
@@ -79,7 +83,7 @@ export function CoachReportView({
         </div>
       </div>
 
-      <p className="coach-intro">{report.summary}</p>
+      <p className="coach-intro">{copy(report.summary)}</p>
 
       {fallbackReason ? (
         <p className="coach-fallback">
@@ -104,7 +108,7 @@ export function CoachReportView({
           <span className="subtle-label">How this was analysed</span>
           <ul>
             {report.notes.map((note, index) => (
-              <li key={index}>{note}</li>
+              <li key={index}>{copy(note)}</li>
             ))}
           </ul>
         </div>
@@ -115,9 +119,9 @@ export function CoachReportView({
           <span className="subtle-label">
             Key moment · move {report.keyMoment.moveNumber}
           </span>
-          <p>{report.keyMoment.description}</p>
+          <p>{copy(report.keyMoment.description)}</p>
           {report.keyMoment.why ? (
-            <p className="coach-keymoment-why">{report.keyMoment.why}</p>
+            <p className="coach-keymoment-why">{copy(report.keyMoment.why)}</p>
           ) : null}
           <span className="coach-coords">
             Row {report.keyMoment.row + 1}, column {report.keyMoment.col + 1}
@@ -133,7 +137,7 @@ export function CoachReportView({
           </h4>
           <ul>
             {report.strengths.map((strength, index) => (
-              <li key={index}>{strength}</li>
+              <li key={index}>{copy(strength)}</li>
             ))}
           </ul>
         </section>
@@ -145,7 +149,7 @@ export function CoachReportView({
           </h4>
           <ul>
             {report.improvements.map((improvement, index) => (
-              <li key={index}>{improvement}</li>
+              <li key={index}>{copy(improvement)}</li>
             ))}
           </ul>
         </section>
@@ -169,11 +173,15 @@ export function CoachReportView({
                 >
                   <div className="coach-mistake-head">
                     <span className="coach-mistake-move">Move {mistake.moveNumber}</span>
-                    <strong>{mistake.title}</strong>
+                    <strong>
+                      {report.source === "rules"
+                        ? plainLessonTitle(mistake.title)
+                        : mistake.title}
+                    </strong>
                   </div>
-                  <p>{mistake.why}</p>
+                  <p>{copy(mistake.why)}</p>
                   <p className="coach-mistake-fix">
-                    <span>Do this instead:</span> {mistake.fix}
+                    <span>Do this instead:</span> {copy(mistake.fix)}
                   </p>
                   {mistake.betterMove ? (
                     <span className="coach-coords">
@@ -198,7 +206,7 @@ export function CoachReportView({
         <span className="subtle-label">Next game</span>
         <ul className="coach-next">
           {report.nextSteps.map((step, index) => (
-            <li key={index}>{step}</li>
+            <li key={index}>{copy(step)}</li>
           ))}
         </ul>
       </div>

@@ -33,6 +33,7 @@ import type { GameCell } from "./board-fixture";
 import { GameStats } from "./game-stats";
 import { BoardControlsGuide } from "./board-controls-guide";
 import { BoardReviewLegend, TriggeredMineIcon } from "./board-review-legend";
+import { PracticeReviewAction } from "./practice-review-action";
 import { PracticeRecoveryDialog } from "./practice-recovery-dialog";
 import {
   clearPracticeRecovery,
@@ -1037,6 +1038,12 @@ export function MinesweeperBoard({
           </div>
         </div>
         {gameOver && !isCompetition && <BoardReviewLegend />}
+        {gameOver && !isCompetition && resultSummary && (
+          <PracticeReviewAction
+            reviewId={resultSummary.reviewId}
+            saveResult={resultSummary.xpSave}
+          />
+        )}
       </div>
 
       {!isCompetition && (

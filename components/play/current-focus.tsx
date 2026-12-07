@@ -13,14 +13,14 @@ export function CurrentFocus() {
         <span className="subtle-label">General strategy — not personalized feedback</span>
         <h2>Check before you guess.</h2>
         <p>
-          Look for guaranteed-safe squares from the revealed numbers before choosing an
-          uncertain move.
+          Use the numbers you can see to find a square that is definitely safe before
+          making a guess.
         </p>
         <div className="focus-example">
           <strong>Check the evidence behind flags.</strong>
           <p>
-            A flag is a player's guess or deduction, not proof by itself. Confirm what the
-            visible numbers establish before treating neighboring squares as safe.
+            A flag only marks where a player thinks a mine is. Check the numbers to make
+            sure the flags are right before opening nearby squares.
           </p>
         </div>
       </div>
