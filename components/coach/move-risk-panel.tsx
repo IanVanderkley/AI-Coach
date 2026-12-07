@@ -66,9 +66,11 @@ export function MoveRiskPanel({
                 ? "Every square opened by this action was proven safe."
                 : "At least one square opened by this action was not proven safe."}
           </p>
-          {result.safe.length > 0 && <p>Safe squares: {locations(result.safe)}.</p>}
           {result.alternatives.length > 0 && (
-            <p>Safe alternatives to this action: {locations(result.alternatives)}.</p>
+            <p>
+              Safe alternatives ({result.alternatives.length}):{" "}
+              {locations(result.alternatives)}.
+            </p>
           )}
           {result.complete && result.total ? (
             <>
@@ -90,7 +92,7 @@ export function MoveRiskPanel({
                   survives.
                 </p>
               )}
-              {result.bestCount !== null && (
+              {result.bestCount !== null && result.bestCount !== "0" && (
                 <p>
                   Lowest-risk unflagged reveal:{" "}
                   {result.best

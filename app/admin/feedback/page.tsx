@@ -15,6 +15,7 @@ import {
 import { updateFeedback, removeFeedback } from "./actions";
 import "@/styles/feedback.css";
 export const dynamic = "force-dynamic";
+const displayLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 const notices: Record<string, string> = {
   updated: "Feedback updated.",
   removed: "Feedback permanently removed.",
@@ -87,7 +88,9 @@ export default async function FeedbackInbox({
               <select name="status" defaultValue={filters.status}>
                 <option value="">All statuses</option>
                 {STATUSES.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {displayLabel(s)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -96,7 +99,9 @@ export default async function FeedbackInbox({
               <select name="priority" defaultValue={filters.priority}>
                 <option value="">All priorities</option>
                 {PRIORITIES.map((p) => (
-                  <option key={p}>{p}</option>
+                  <option key={p} value={p}>
+                    {displayLabel(p)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -116,10 +121,13 @@ export default async function FeedbackInbox({
                 <article key={row.id} className="feedback-entry">
                   <div className="feedback-entry-header">
                     <h2>{row.title}</h2>
-                    <span>
-                      {CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS]} ·{" "}
-                      {row.status} · {row.priority}
-                    </span>
+                    <div className="feedback-entry-tags">
+                      <span>
+                        {CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS]}
+                      </span>
+                      <span>Status: {displayLabel(row.status)}</span>
+                      <span>Priority: {displayLabel(row.priority)}</span>
+                    </div>
                   </div>
                   <p className="feedback-meta">
                     {new Date(row.created_at)
@@ -134,13 +142,19 @@ export default async function FeedbackInbox({
                       : "Guest"}
                   </p>
                   <p className="feedback-message">{row.message}</p>
-                  <form action={updateFeedback} className="feedback-triage">
+                  <form
+                    action={updateFeedback}
+                    className="feedback-triage"
+                    aria-label="Update feedback"
+                  >
                     <input type="hidden" name="id" value={row.id} />
                     <label>
                       Status
                       <select name="status" defaultValue={row.status}>
                         {STATUSES.map((s) => (
-                          <option key={s}>{s}</option>
+                          <option key={s} value={s}>
+                            {displayLabel(s)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -148,7 +162,9 @@ export default async function FeedbackInbox({
                       Priority
                       <select name="priority" defaultValue={row.priority}>
                         {PRIORITIES.map((p) => (
-                          <option key={p}>{p}</option>
+                          <option key={p} value={p}>
+                            {displayLabel(p)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -156,7 +172,11 @@ export default async function FeedbackInbox({
                   </form>
                   <details>
                     <summary>Remove submission</summary>
-                    <form action={removeFeedback} className="feedback-triage">
+                    <form
+                      action={removeFeedback}
+                      className="feedback-triage"
+                      aria-label="Permanently remove feedback"
+                    >
                       <input type="hidden" name="id" value={row.id} />
                       <label>
                         Type DELETE to confirm permanent removal

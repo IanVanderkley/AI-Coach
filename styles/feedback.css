@@ -119,3 +119,16 @@
     flex: auto;
   }
 }
+
+.feedback-entry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.feedback-entry-tags span {
+  border: 1px solid var(--line, #555);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #bbb);
+}

@@ -205,9 +205,11 @@ function AppearanceEditor({ account }: { account: Account }) {
           <h3>{title}</h3>
           <p>{featured}</p>
         </div>
-        <div className="profile-appearance-level">
-          LEVEL {progress.level.toLocaleString()}
-        </div>
+        {current.featured !== "level" && (
+          <div className="profile-appearance-level">
+            LEVEL {progress.level.toLocaleString()}
+          </div>
+        )}
       </div>
       <p className="profile-appearance-milestones">
         Level milestones:{" "}
@@ -235,36 +237,95 @@ function AppearanceEditor({ account }: { account: Account }) {
             competitive ranks.
           </p>
           <div className="profile-appearance-options">
-            {COSMETIC_KEYS.map((key) => (
-              <label key={key}>
-                {labels[key]}
-                <select
-                  value={draft[key]}
-                  disabled={saving}
-                  onChange={(event) =>
-                    setDraft((previous) =>
-                      normalizeAppearance(
-                        { ...previous, [key]: event.target.value },
-                        progress.level,
-                      ),
-                    )
-                  }
-                >
-                  {COSMETICS[key].map((choice) => (
-                    <option
-                      key={choice.id}
-                      value={choice.id}
-                      disabled={choice.level > progress.level}
-                    >
-                      {choice.label}
-                      {choice.level > progress.level
-                        ? ` — unlocks at Level ${choice.level}`
-                        : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
+            {COSMETIC_KEYS.map((key) => {
+              if (key === "avatar" || key === "banner" || key === "accent") {
+                return (
+                  <fieldset
+                    key={key}
+                    className="profile-cosmetic-group"
+                    disabled={saving}
+                  >
+                    <legend>{labels[key]}</legend>
+                    <div className="profile-cosmetic-grid">
+                      {COSMETICS[key].map((choice) => {
+                        const ChoiceIcon =
+                          key === "avatar"
+                            ? icons[choice.id as Appearance["avatar"]]
+                            : null;
+                        const locked = choice.level > progress.level;
+                        const selected = draft[key] === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            className="profile-cosmetic-tile"
+                            aria-pressed={selected}
+                            disabled={saving || locked}
+                            onClick={() =>
+                              setDraft((previous) =>
+                                normalizeAppearance(
+                                  { ...previous, [key]: choice.id },
+                                  progress.level,
+                                ),
+                              )
+                            }
+                          >
+                            {ChoiceIcon ? (
+                              <ChoiceIcon size={24} aria-hidden="true" />
+                            ) : (
+                              <span
+                                className="profile-cosmetic-swatch"
+                                data-banner={key === "banner" ? choice.id : undefined}
+                                data-accent={key === "accent" ? choice.id : undefined}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>{choice.label}</span>
+                            <small>
+                              {locked
+                                ? `Level ${choice.level} required`
+                                : selected
+                                  ? "Selected"
+                                  : "Available"}
+                            </small>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                );
+              }
+              return (
+                <label key={key}>
+                  {labels[key]}
+                  <select
+                    value={draft[key]}
+                    disabled={saving}
+                    onChange={(event) =>
+                      setDraft((previous) =>
+                        normalizeAppearance(
+                          { ...previous, [key]: event.target.value },
+                          progress.level,
+                        ),
+                      )
+                    }
+                  >
+                    {COSMETICS[key].map((choice) => (
+                      <option
+                        key={choice.id}
+                        value={choice.id}
+                        disabled={choice.level > progress.level}
+                      >
+                        {choice.label}
+                        {choice.level > progress.level
+                          ? ` — unlocks at Level ${choice.level}`
+                          : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+            })}
           </div>
           <div className="profile-appearance-actions">
             <button type="button" disabled={saving || !changed} onClick={save}>

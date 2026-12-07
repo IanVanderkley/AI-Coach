@@ -38,28 +38,36 @@
   border: 1px solid var(--appearance-accent);
   border-radius: 10px;
 }
-.profile-appearance-preview[data-banner="crimson"] {
+.profile-appearance-preview[data-banner="crimson"],
+.profile-cosmetic-swatch[data-banner="crimson"] {
   background: linear-gradient(120deg, #38171e, #682633);
 }
-.profile-appearance-preview[data-banner="ocean"] {
+.profile-appearance-preview[data-banner="ocean"],
+.profile-cosmetic-swatch[data-banner="ocean"] {
   background: linear-gradient(120deg, #142539, #164d65);
 }
-.profile-appearance-preview[data-banner="aurora"] {
+.profile-appearance-preview[data-banner="aurora"],
+.profile-cosmetic-swatch[data-banner="aurora"] {
   background: linear-gradient(120deg, #163b3c, #443275);
 }
-.profile-appearance-preview[data-banner="gold"] {
+.profile-appearance-preview[data-banner="gold"],
+.profile-cosmetic-swatch[data-banner="gold"] {
   background: linear-gradient(120deg, #342512, #695126);
 }
-.profile-appearance-preview[data-accent="blue"] {
+.profile-appearance-preview[data-accent="blue"],
+.profile-cosmetic-swatch[data-accent="blue"] {
   --appearance-accent: #93c5fd;
 }
-.profile-appearance-preview[data-accent="green"] {
+.profile-appearance-preview[data-accent="green"],
+.profile-cosmetic-swatch[data-accent="green"] {
   --appearance-accent: #86efac;
 }
-.profile-appearance-preview[data-accent="violet"] {
+.profile-appearance-preview[data-accent="violet"],
+.profile-cosmetic-swatch[data-accent="violet"] {
   --appearance-accent: #d8b4fe;
 }
-.profile-appearance-preview[data-accent="amber"] {
+.profile-appearance-preview[data-accent="amber"],
+.profile-cosmetic-swatch[data-accent="amber"] {
   --appearance-accent: #fde68a;
 }
 .profile-appearance-avatar {
@@ -159,4 +167,53 @@
   .profile-appearance-level {
     margin-inline-start: 0;
   }
+}
+
+/* Graphical preset choices. Text remains available for every colour and lock. */
+.profile-appearance .profile-cosmetic-group {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.profile-cosmetic-group legend {
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.profile-cosmetic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+  gap: 8px;
+}
+.profile-appearance button.profile-cosmetic-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 100px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.profile-appearance button.profile-cosmetic-tile[aria-pressed="true"] {
+  border-color: #ff8996;
+  box-shadow: inset 0 0 0 1px #ff8996;
+}
+.profile-cosmetic-tile small {
+  font-size: 11px;
+  color: #d1d5db;
+}
+.profile-cosmetic-swatch {
+  display: block;
+  width: 100%;
+  max-width: 80px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid #777;
+  background: linear-gradient(120deg, #24262c, #383d46);
+  --appearance-accent: #ff8996;
+}
+.profile-cosmetic-swatch[data-accent] {
+  background: var(--appearance-accent);
 }

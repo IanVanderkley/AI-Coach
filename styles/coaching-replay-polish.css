@@ -618,7 +618,9 @@
     .coach-review-disclosure,
     .coach-learning-disclosure,
     .coach-learning-findings,
-    .evidence-focus-tools
+    .evidence-focus-tools,
+    .coach-local-questions,
+    .coach-move-risk
   )
   > summary {
   display: flex;
@@ -636,7 +638,9 @@
     .coach-review-disclosure,
     .coach-learning-disclosure,
     .coach-learning-findings,
-    .evidence-focus-tools
+    .evidence-focus-tools,
+    .coach-local-questions,
+    .coach-move-risk
   )
   > summary::-webkit-details-marker {
   display: none;
@@ -649,7 +653,9 @@
     .coach-review-disclosure,
     .coach-learning-disclosure,
     .coach-learning-findings,
-    .evidence-focus-tools
+    .evidence-focus-tools,
+    .coach-local-questions,
+    .coach-move-risk
   )
   > summary::marker {
   content: "";
@@ -662,7 +668,9 @@
     .coach-review-disclosure,
     .coach-learning-disclosure,
     .coach-learning-findings,
-    .evidence-focus-tools
+    .evidence-focus-tools,
+    .coach-local-questions,
+    .coach-move-risk
   )
   > summary::after {
   content: "";
@@ -683,7 +691,9 @@
     .coach-review-disclosure,
     .coach-learning-disclosure,
     .coach-learning-findings,
-    .evidence-focus-tools
+    .evidence-focus-tools,
+    .coach-local-questions,
+    .coach-move-risk
   )
   > summary::after {
   transform: rotate(225deg);
@@ -696,7 +706,9 @@
     .coach-review-disclosure,
     .coach-learning-disclosure,
     .coach-learning-findings,
-    .evidence-focus-tools
+    .evidence-focus-tools,
+    .coach-local-questions,
+    .coach-move-risk
   )
   > summary:focus-visible {
   outline: 2px solid #ff909e;
