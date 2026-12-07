@@ -5,6 +5,7 @@ import { PracticeProfile } from "@/components/profile/practice-profile";
 import "@/styles/practice-profile.css";
 import "@/styles/profile-levels.css";
 import "@/styles/profile-history-controls.css";
+import "@/styles/profile-appearance.css";
 
 export const metadata: Metadata = {
   title: "Player Dashboard | AI-Coach",
