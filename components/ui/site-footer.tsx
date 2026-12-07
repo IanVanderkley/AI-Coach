@@ -15,6 +15,7 @@ export function SiteFooter() {
           <Link href="/faq#ranked">Ranked rules</Link>
           <Link href="/faq#privacy">Privacy &amp; history</Link>
           <Link href="/faq#about">About</Link>
+          <Link href="/feedback">Feedback</Link>
         </nav>
       </div>
     </footer>

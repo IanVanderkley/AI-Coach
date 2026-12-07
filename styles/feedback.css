@@ -1,0 +1,121 @@
+.feedback-page {
+  max-width: 1080px;
+}
+.feedback-page .feedback-panel {
+  border: 1px solid var(--line, #444);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--panel, #202020);
+  display: grid;
+  gap: 16px;
+}
+.feedback-form,
+.feedback-form label,
+.feedback-filters label,
+.feedback-triage label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.feedback-form {
+  gap: 18px;
+  max-width: 760px;
+}
+.feedback-page :is(input, select, textarea, button) {
+  font: inherit;
+  border: 1px solid var(--line, #666);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: inherit;
+  background: var(--surface, #303030);
+  min-width: 0;
+  max-width: 100%;
+}
+.feedback-page textarea {
+  resize: vertical;
+  width: 100%;
+}
+.feedback-page button {
+  cursor: pointer;
+  width: fit-content;
+}
+.feedback-page button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.feedback-page .feedback-primary {
+  background: #b62634;
+  color: white;
+  font-weight: 700;
+}
+.feedback-page :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 2px solid #ff909e;
+  outline-offset: 3px;
+}
+.feedback-count,
+.feedback-meta {
+  color: var(--text-secondary, #bbb);
+  font-size: 0.85rem;
+}
+.feedback-count {
+  text-align: right;
+}
+.feedback-page [role="alert"] {
+  color: #ffadb6;
+}
+.feedback-filters,
+.feedback-triage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.feedback-filters label {
+  flex: 1 1 160px;
+}
+.feedback-entry {
+  border: 1px solid var(--line, #444);
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.feedback-entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.feedback-entry h2 {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.feedback-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.feedback-entry details summary {
+  cursor: pointer;
+}
+.feedback-entry details form {
+  margin-top: 12px;
+}
+.feedback-pagination {
+  display: flex;
+  gap: 20px;
+}
+.feedback-page a {
+  text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .feedback-filters,
+  .feedback-triage {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .feedback-filters label {
+    flex: auto;
+  }
+}

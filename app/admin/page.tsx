@@ -32,6 +32,11 @@ export default async function AdminPage() {
             compete.
           </p>
         </section>
+        <section className={styles.panel} aria-labelledby="feedback-heading">
+          <h2 id="feedback-heading">Player feedback</h2>
+          <p>Review private suggestions, bug reports and coaching feedback.</p>
+          <Link href="/admin/feedback">Manage player feedback</Link>
+        </section>
         <section className={styles.panel} aria-labelledby="event-heading">
           <h2 id="event-heading">EmergEx 2026</h2>
           <p>Manage participant registration and open or close the competition.</p>
