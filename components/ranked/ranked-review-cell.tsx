@@ -1,4 +1,8 @@
 import { Bomb, Check, Flag, X } from "lucide-react";
+import {
+  BoardReviewLegend,
+  TriggeredMineIcon,
+} from "@/components/play/board-review-legend";
 import { reviewRankedCell, type RankedBoardReview } from "@/lib/ranked/board-review";
 
 const numberClasses = [
@@ -44,7 +48,9 @@ export function RankedReviewCell({
       className={`cell ranked-review-cell ${kind === "hit" ? "mine-exploded" : ""} ${kind === "opened" && number !== null ? numberClasses[number] : ""}`}
       data-review-kind={kind}
     >
-      {kind === "hit" || kind === "mine" ? (
+      {kind === "hit" ? (
+        <TriggeredMineIcon />
+      ) : kind === "mine" ? (
         <Bomb aria-hidden="true" />
       ) : kind === "correct-flag" || kind === "wrong-flag" ? (
         <>
@@ -65,21 +71,5 @@ export function RankedReviewCell({
 }
 
 export function RankedReviewLegend() {
-  return (
-    <div className="ranked-review-legend" aria-label="Completed board legend">
-      <span>
-        <Bomb aria-hidden="true" /> Mine
-      </span>
-      <span data-review-kind="hit">
-        <Bomb aria-hidden="true" /> Mine hit
-      </span>
-      <span data-review-kind="correct-flag">
-        <Check aria-hidden="true" /> Correct flag
-      </span>
-      <span data-review-kind="wrong-flag">
-        <X aria-hidden="true" /> Incorrect flag
-      </span>
-      <span data-review-kind="unopened">··· Previously covered safe square</span>
-    </div>
-  );
+  return <BoardReviewLegend showUnopened />;
 }

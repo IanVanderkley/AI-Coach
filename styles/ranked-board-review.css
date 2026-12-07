@@ -10,8 +10,8 @@
   max-width: 22px;
 }
 .ranked-server-board .ranked-review-cell[data-review-kind="mine"] {
-  color: #f2c0c4;
-  background: #35252a;
+  color: #e2e2e2;
+  background: #303030;
 }
 .ranked-server-board .ranked-review-cell[data-review-kind="hit"] {
   color: #ff8992;
@@ -23,8 +23,8 @@
   background: #233d2c;
 }
 .ranked-server-board .ranked-review-cell[data-review-kind="wrong-flag"] {
-  color: #ff9b9f;
-  background: #44292d;
+  color: #fbbf24;
+  background: #42331a;
 }
 .ranked-review-cell > .ranked-review-mark {
   position: absolute;
@@ -59,9 +59,14 @@
   width: 14px;
   height: 14px;
 }
-.ranked-review-legend [data-review-kind="hit"],
+.ranked-review-legend [data-review-kind="hit"] {
+  color: #ff8992;
+}
 .ranked-review-legend [data-review-kind="wrong-flag"] {
-  color: #ff9b9f;
+  color: #fbbf24;
+}
+.ranked-review-legend [data-review-kind="mine"] {
+  color: #e2e2e2;
 }
 .ranked-review-legend [data-review-kind="correct-flag"] {
   color: #a6ebbc;
@@ -71,4 +76,66 @@
   font-size: 12px;
   text-align: center;
   margin: 8px 12px;
+}
+
+/* Ordinary Practice review only; no selectors match an active or event board. */
+.minesweeper-board .cell[data-practice-review-kind] {
+  position: relative;
+  cursor: default;
+  box-shadow: none;
+}
+.minesweeper-board .cell[data-practice-review-kind="correct-flag"] {
+  background: #233d2c;
+  color: #a6ebbc;
+}
+.minesweeper-board .cell[data-practice-review-kind="wrong-flag"] {
+  background: #42331a;
+  color: #fbbf24;
+}
+.minesweeper-board .cell[data-practice-review-kind] > .cell-flag {
+  color: inherit;
+}
+.minesweeper-board .cell[data-practice-review-kind="mine"] {
+  background: #303030;
+  color: #e2e2e2;
+}
+.minesweeper-board .cell[data-practice-review-kind="hit"] {
+  background: #76232c;
+  color: #ff8992;
+  box-shadow: inset 0 0 0 2px #ff8992;
+}
+.minesweeper-board .cell[data-practice-review-kind="hit"] > svg {
+  color: inherit;
+}
+.practice-review-mine {
+  width: 56%;
+  height: 56%;
+  max-width: 22px;
+}
+.practice-review-mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  height: 38%;
+  background: #161616;
+  border-radius: 2px;
+}
+.completed-board-legend .review-legend-symbol {
+  position: relative;
+  display: inline-flex;
+  width: 19px;
+  height: 19px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.completed-board-legend .review-legend-symbol .review-legend-mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: #161616;
+  border-radius: 2px;
 }

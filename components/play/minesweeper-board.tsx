@@ -2,6 +2,7 @@
 
 import {
   Bomb,
+  Check,
   Flag,
   FlagTriangleRight,
   MousePointer2,
@@ -9,6 +10,7 @@ import {
   Play,
   RotateCcw,
   Trophy,
+  X,
 } from "lucide-react";
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,6 +19,7 @@ import { useGameViewportScroll } from "@/components/play/use-game-viewport-scrol
 import { visibleBoardHash } from "@/lib/coach/visible-board-hash";
 import { recordPracticeBest } from "@/lib/practice/personal-best";
 import { completedPracticeSeconds } from "@/lib/practice/clock";
+import { practiceReviewKind, practiceReviewLabels } from "@/lib/practice/board-review";
 import {
   completedCompetitionMs,
   formatCompetitionTime,
@@ -29,6 +32,7 @@ import type { GameplayMove } from "@/lib/coach/types";
 import type { GameCell } from "./board-fixture";
 import { GameStats } from "./game-stats";
 import { BoardControlsGuide } from "./board-controls-guide";
+import { BoardReviewLegend, TriggeredMineIcon } from "./board-review-legend";
 import { PracticeRecoveryDialog } from "./practice-recovery-dialog";
 import {
   clearPracticeRecovery,
@@ -934,6 +938,12 @@ export function MinesweeperBoard({
                   explodedCell !== null &&
                   explodedCell[0] === row &&
                   explodedCell[1] === col;
+                const reviewKind = practiceReviewKind(
+                  status,
+                  isCompetition,
+                  cell,
+                  isExploded,
+                );
                 const classes = [
                   "cell",
                   cell.revealed ? "revealed" : "unrevealed",
@@ -954,24 +964,27 @@ export function MinesweeperBoard({
                     }}
                     type="button"
                     className={classes}
+                    data-practice-review-kind={reviewKind ?? undefined}
                     role="gridcell"
                     aria-rowindex={row + 1}
                     aria-colindex={col + 1}
                     tabIndex={row === focusedCell.row && col === focusedCell.col ? 0 : -1}
                     aria-label={
-                      cell.flagged
-                        ? `Row ${row + 1}, column ${col + 1}, flagged`
-                        : cell.revealed
-                          ? `Row ${row + 1}, column ${col + 1}, ${
-                              cell.mine
-                                ? isExploded
-                                  ? "mine, this ended the game"
-                                  : "mine"
-                                : cell.adjacentMines
-                                  ? `${cell.adjacentMines} neighboring mines`
-                                  : "empty"
-                            }`
-                          : `Row ${row + 1}, column ${col + 1}, covered`
+                      reviewKind
+                        ? `Row ${row + 1}, column ${col + 1}, ${practiceReviewLabels[reviewKind]}`
+                        : cell.flagged
+                          ? `Row ${row + 1}, column ${col + 1}, flagged`
+                          : cell.revealed
+                            ? `Row ${row + 1}, column ${col + 1}, ${
+                                cell.mine
+                                  ? isExploded
+                                    ? "mine, this ended the game"
+                                    : "mine"
+                                  : cell.adjacentMines
+                                    ? `${cell.adjacentMines} neighboring mines`
+                                    : "empty"
+                              }`
+                            : `Row ${row + 1}, column ${col + 1}, covered`
                     }
                     onMouseDown={(event) => handleMouseDown(event, row, col)}
                     onFocus={() => setFocusedCell({ row, col })}
@@ -992,7 +1005,25 @@ export function MinesweeperBoard({
                       gameOver || paused || !recoveryReady || pendingRecovery !== null
                     }
                   >
-                    {cell.flagged ? (
+                    {reviewKind === "correct-flag" || reviewKind === "wrong-flag" ? (
+                      <>
+                        <Flag
+                          className="cell-flag"
+                          fill="currentColor"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        {reviewKind === "correct-flag" ? (
+                          <Check className="practice-review-mark" aria-hidden="true" />
+                        ) : (
+                          <X className="practice-review-mark" aria-hidden="true" />
+                        )}
+                      </>
+                    ) : reviewKind === "hit" ? (
+                      <TriggeredMineIcon className="practice-review-mine" />
+                    ) : reviewKind === "mine" ? (
+                      <Bomb className="practice-review-mine" aria-hidden="true" />
+                    ) : cell.flagged ? (
                       <Flag className="cell-flag" fill="currentColor" strokeWidth={1.5} />
                     ) : cell.revealed && cell.mine ? (
                       <Bomb size={16} aria-label="Mine" />
@@ -1005,6 +1036,7 @@ export function MinesweeperBoard({
             )}
           </div>
         </div>
+        {gameOver && !isCompetition && <BoardReviewLegend />}
       </div>
 
       {!isCompetition && (
