@@ -11,6 +11,7 @@ import {
 } from "@/lib/events/participant-management";
 import { loadManagedParticipants } from "@/lib/events/participant-management-server";
 import { ContactControl } from "./contact-control";
+import { RemovalControl, CleanupControl } from "./moderation-controls";
 import styles from "./participants.module.css";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,18 @@ export default async function ParticipantsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   if (!(await getVerifiedAdministrator().catch(() => null))) notFound();
-  const query = parseParticipantQuery(await searchParams);
+  const params = await searchParams;
+  const query = parseParticipantQuery(params);
+  const notice =
+    params.moderation === "removed"
+      ? "Participant removed."
+      : params.moderation === "cleaned"
+        ? "Event contact records removed."
+        : params.moderation === "blocked"
+          ? "Close registration and finish or remove active attempts before clearing contacts."
+          : params.moderation === "error"
+            ? "Request unavailable. Refresh and check the records before retrying."
+            : null;
   const data = await loadManagedParticipants(query);
   return (
     <>
@@ -70,6 +82,7 @@ export default async function ParticipantsPage({
           <button type="submit">Search</button>
           <Link href="/admin/event/participants">Clear filters</Link>
         </form>
+        {notice && <p role="status">{notice}</p>}
         {!data ? (
           <p role="alert">
             Participant records are unavailable. Refresh before continuing.
@@ -158,6 +171,10 @@ export default async function ParticipantsPage({
                       </details>
                     )}
                     <ContactControl participantId={participant.id} />
+                    <RemovalControl
+                      participantId={participant.id}
+                      displayName={participant.displayName}
+                    />
                   </article>
                 ))}
               </section>
@@ -180,9 +197,9 @@ export default async function ParticipantsPage({
           </>
         )}
         <p className={styles.hint}>
-          Read-only records. Reveal contact details privately, only when needed to contact
-          the prize winner.
+          Reveal contact details privately, only when needed to contact the prize winner.
         </p>
+        {data && <CleanupControl />}
       </main>
     </>
   );

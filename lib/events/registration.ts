@@ -1,3 +1,5 @@
+import { isInappropriateName } from "./name-moderation.ts";
+
 export const EVENT_ID = "emergex-2026";
 
 export type Registration = {
@@ -35,6 +37,7 @@ export function parseRegistration(form: FormData): Registration | null {
     return null;
   if (!initialPattern.test(initial)) return null;
   const lastInitial = initial.replace(/\.$/, "");
+  if (isInappropriateName(firstName, lastInitial)) return null;
   // Uppercase where this produces a single Unicode letter (e.g. avoid expanding ß).
   const upper = lastInitial.toUpperCase();
   if (

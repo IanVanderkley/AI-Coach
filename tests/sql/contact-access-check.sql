@@ -6,7 +6,7 @@ begin
     or not has_table_privilege('service_role', 'public.competition_participant_contacts', 'SELECT')
     or not has_table_privilege('service_role', 'public.competition_participant_contacts', 'INSERT')
     or has_table_privilege('service_role', 'public.competition_participant_contacts', 'UPDATE')
-    or has_table_privilege('service_role', 'public.competition_participant_contacts', 'DELETE')
+    or not has_table_privilege('service_role', 'public.competition_participant_contacts', 'DELETE')
     or has_any_column_privilege('anon', 'public.competition_participant_contacts', 'SELECT')
     or has_any_column_privilege('authenticated', 'public.competition_participant_contacts', 'SELECT') then
     raise exception 'Unexpected contact permissions';

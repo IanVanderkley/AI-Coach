@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 const notices: Record<string, string> = {
   registered: "Participant registered successfully.",
   updated: "Event status updated.",
-  invalid: "Check the registration fields and leaderboard consent, then try again.",
+  invalid:
+    "Enter an appropriate name and check the registration fields and leaderboard consent.",
   closed: "Registration is closed.",
   error: "The request could not be saved. Refresh before retrying.",
 };
@@ -103,6 +104,9 @@ export default async function EventPage({
             </section>
             <section className={styles.panel}>
               <h2>Register participant</h2>
+              <p className={styles.hint}>
+                Use an appropriate first name and last initial for the public display.
+              </p>
               {data.event.is_open ? (
                 <form className={styles.form} action={registerParticipant}>
                   <input type="hidden" name="registrationId" value={randomUUID()} />
